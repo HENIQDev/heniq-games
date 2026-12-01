@@ -460,7 +460,7 @@ class HenIQGamesIntegration(AuditBase):
         # 正式公開：リリースビルドに入る。公開済みの 3 本（stone-dash は iOS の詳細ページだけ）で、下書きのゲームは入らない。他のゲームの CSP は広がらない
         out = ROOT / "tests" / "_out" / "audit_release"
         ids = build.build(release=True, out=out)
-        self.assertEqual(sorted(ids), ["butt-sumo", "crowd-sprint-3d", "stone-dash"])
+        self.assertEqual(sorted(ids), ["butt-sumo", "crowd-sprint-3d", "golf-life-slot", "stone-dash"])
         self.assertTrue((out / "butt-sumo" / "main.js").exists())
         for other in ("ball-dodge", "crowd-sprint"):
             self.assertFalse((out / other).exists(), other)

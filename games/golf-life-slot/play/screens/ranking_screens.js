@@ -7,6 +7,9 @@ import { amateurBreakdown, proBreakdown } from '../data/ranking_score.js';
 import { S } from '../app/screens.js';
 import { svgFrom } from './parts.js';
 
+// 直前の画面が行き先と同じなら「戻る」で進む（ランキング↔この人生の順位を行き来しても、履歴が積み上がって出られなくならないように）
+const open = (router, id) => { const st = router.stack; const prev = st[st.length - 2]; return prev && prev.id === id ? router.back() : router.go(id); };
+
 export const OFFLINE = 'オンラインのランキングは準備中です（サーバー未接続）。ここには、この端末に残っている人生の記録だけを表示しています。';
 const DEPT_LABEL = { general: '総合', pro: 'プロ', amateur: 'アマ' };
 const MEDAL = ['<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 10-9 10L3 12z"></path></svg>', '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle></svg>', '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"></rect></svg>'];
@@ -76,7 +79,7 @@ export function rankingScreen(ctx) {
         });
       });
       pad.append(panels);
-      const go = button({ label: '自分の人生の順位を見る', kind: 'ghost', disabled: !target, onClick: () => router.go(S.MYRANK) });
+      const go = button({ label: '自分の人生の順位を見る', kind: 'ghost', disabled: !target, onClick: () => open(router, S.MYRANK) });
       go.classList.add('btn', 'sec'); go.classList.remove('tee', 'ghost');
       pad.append(go, h('p', { class: 'note', text: '順位は、この端末の記録の中での位置です。同点は補助の記録で並べ、それでも同じなら同順位。' }));
       const body = h('div', { class: 'screen-body' }, pad);
@@ -126,7 +129,7 @@ export function myRankScreen(ctx) {
       const reg = button({ label: 'ランキングに登録する', onClick: () => router.go(S.REGISTER) });
       reg.classList.add('btn'); reg.classList.remove('tee');
       pad.append(reg, h('p', { class: 'note', text: '順位はこの端末の記録の中での位置です。オンラインに登録できるのは、サーバーに接続できるようになったあとです（準備中）。' }));
-      return { el: h('section', { class: 'v3', 'aria-label': 'この人生の順位' }, h('div', { class: 'screen-body' }, pad), h('div', { class: 'screen-foot' }, button({ label: 'ランキングを見る', kind: 'ghost', onClick: () => router.go(S.RANKING) }))) };
+      return { el: h('section', { class: 'v3', 'aria-label': 'この人生の順位' }, h('div', { class: 'screen-body' }, pad), h('div', { class: 'screen-foot' }, button({ label: 'ランキングを見る', kind: 'ghost', onClick: () => open(router, S.RANKING) }))) };
     },
   };
 }

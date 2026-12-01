@@ -101,3 +101,15 @@
 4. **公開前の最終確認**：通常ビルド成功／リリースビルド成功／公開前検査（メタデータ・ストア素材・容量・公開の関門）問題なし／play/ 427.1 KB（450 KB 以内）／外部通信の追加なし／オンライン未実装の表示あり／β 表示あり／問い合わせの導線あり／engine_v2・基準版 v2・承認済みUI凍結版は同一。
 5. **未確認事項**：実機（iPhone・Android）・Safari・音の聞こえ方・ボールを引いて打つ操作・画像の保存／共有・人の通しプレイ（面白さ・テンポ）・スクリーンリーダー。自動検査では確認できない。
 6. **β 版公開可否**：自動検証の範囲では**公開可能（公開候補）**。実機確認（`release/DEVICE_CHECK.md`）を公開前に実施することを推奨。公開・`status: published`・commit・push は、承認があるまで行わない（`RELEASE_JUDGEMENT.md` 参照）。
+
+## Web β 版：本番公開（2026-12-02）
+- **公開**：2026-12-02 00:04 JST に push、00:07 JST ごろに Cloudflare Pages の本番へ反映（`build-info.json` の commit が一致）。URL：ゲーム `https://heniq-games.pages.dev/golf-life-slot/`／紹介ページ `…/golf-life-slot/about/`（HENIQ GAMES。公式サイト `heniq-website.pages.dev` には触れていない）。`status: published`・`release_date: 2026-12-02`。
+- **Git**：`main` → `origin/main`（HENIQDev/heniq-games）、commit `465b584`（125 ファイル：`games/golf-life-slot/`・`ASSET_LICENSES.md`・`tests/test_build.py`）。`docs/golf-life-slot/`（177 MB の検証資料）・`docs/pull/`・golf の tests は含めていない（未コミットのまま）。クリーンなクローンで `build.py --release` が成功することを push 前に確認。
+- **本番での確認**（実際に本番 URL を開いて操作）：トップに β版（試遊）のカード／PLAY で起動／はじめる→最後まで完走（結果カード）→新しい人生→途中でページを再読み込み→「つづきから」で復帰→最後まで→履歴 2 件／称号コレクション・ランキング（準備中・サーバー未接続の表示）・設定・遊び方（β の注意・問い合わせ mailto）の表示／JS エラーなし・通信先は自サイトだけ／ゲーム 88 ファイルすべて 200（index.html の 308 は通常の転送）／既存ページ（トップ・STONE DASH・BUTT SUMO・CROWD SPRINT 3D・プライバシー・公式サイト）200。
+- **公開後に発見した問題**：「ランキング」と「この人生の順位」を行き来すると、履歴が積み上がり、タイトルへ戻れなくなる（「この人生の順位」に戻るボタンが無いため。ブラウザの戻る・再読み込みで抜けられる）。修正を作成済み（`ranking_screens.js` の `open`）・テスト追加（`test_ranking_and_my_rank_do_not_trap_the_player`）・ローカルで成功。本番へは、承認を受けて追加の commit・push で反映（次の節）。
+- **未確認（確認済みとはしない）**：iPhone・Android 実機、Safari、音、ボール操作（引いて打つ）、画像の保存・共有、スクリーンリーダー。
+
+## 公開後の修正（ナビゲーション）（2026-12-02）
+- **修正**：`play/screens/ranking_screens.js` に `open()` を追加。「ランキング」「この人生の順位」の相互のボタンは、直前の画面が行き先と同じなら「戻る」で進む（履歴が積み上がらない）。engine_v2・ランキング評価式・保存形式・承認済みUIは未変更。
+- **テスト**：全体 311 件。1 回目の全体実行で 310 件成功・1 件失敗（`test_audit` の「公開済みゲーム一覧」に golf-life-slot が無い＝公開の承認で一覧が変わったことへの追従漏れ）→ 一覧に追加して `test_audit` 20 件を再実行し成功。ほかの 310 件は同じ実行で成功。ビルド（通常・リリース）・公開前検査は問題なし。play/ 427.5 KB。
+- 紹介ページのデザイン改善は、この修正に含めない（別タスク）。
