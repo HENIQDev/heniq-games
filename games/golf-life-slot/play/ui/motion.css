@@ -1,0 +1,6 @@
+/* 動きの軽減：OS の「視差効果を減らす」、またはゲーム内の設定（data-motion="reduce"）のとき、
+   すべてのアニメーションとトランジションを止め、最終の状態を静止表示する。data-motion="full" は OS の設定より優先して動かす。 */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) *, :root:not([data-motion="full"]) *::before, :root:not([data-motion="full"]) *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+:root[data-motion="reduce"] *, :root[data-motion="reduce"] *::before, :root[data-motion="reduce"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

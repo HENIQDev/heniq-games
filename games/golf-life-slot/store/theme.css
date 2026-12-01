@@ -1,0 +1,2 @@
+/* Golf Life Slot の詳細ページ。このゲームの世界観に合わせて、色・フォント・レイアウトを自由に作る（共通デザインに合わせない）。 */
+body.about { background: var(--bg); color: var(--fg); }

@@ -97,3 +97,20 @@ HENIQ の知的財産権・著作権管理ルールに基づく台帳。**ゲー
 | 参考ゲーム（お尻・相撲系の対戦ゲーム全般） | — | 参照していない（今回の指示に具体的な参考ゲームの指定はなく、仕組みも名前・見た目も独自に設計）。 | — | 2026-11-23 |
 | 外部素材・外部コード・外部ライブラリ | なし（ゲームに同梱されるものはすべて自作） | — | — | 2026-11-23 |
 | 開発・配備ツール：Node.js v24（nodejs.org の公式配布）と wrangler 4.166.0（Cloudflare 公式の CLI。npm で `server/butt-sumo` に版を固定） | `server/butt-sumo/package.json`・`package-lock.json`（`node_modules` は Git に含めない） | オンライン対戦サーバーを Cloudflare にデプロイするためだけに使用。**成果物（ゲーム・サーバーのコード）には含まれない**（Worker は wrangler が自作コードをまとめるだけ） | Node.js：MIT 等／wrangler：MIT または Apache-2.0（公式リポジトリの表記） | 2026-11-23 |
+
+## golf-life-slot（published・Web β 版。公開用は `games/golf-life-slot/`、設計・検証の資料は `docs/golf-life-slot/`）
+素材・コード・リスト・音はすべて HENIQ の自作。外部のライブラリ・画像・音・フォント・辞書は取り込んでいない（有料素材・外部サービスなし）。
+| 素材 | 場所 | 作者・作り方 | ライセンス／権利 | 確認日 |
+|---|---|---|---|---|
+| ゲームのコード・画面（HTML／CSS／JS／SVG） | `games/golf-life-slot/play/` | HENIQ が作成。画面の絵・CSS は、承認済みの UI モック（HENIQ 自作）から、生成スクリプトで転記（`docs/p3/make_sprite_game.py`・`docs/p4/make_css_from_mock.py`・`docs/p5/make_cut_scenes.py`） | 自作 | 2026-12-01 |
+| 効果音 15 種 | `play/ui/audio.js` | WebAudio の発振器・ノイズをコードで合成（録音・サンプル・外部音源なし） | 自作 | 2026-12-01 |
+| 人生エンジン v2・校正表の度数表 | `play/engine_v2/`・`play/data/cal_freq.json` | HENIQ が自作（乱数は Python と同じ MT19937 のアルゴリズムの自前実装）。度数表は自作の校正表を無損失で変換したもの | 自作 | 2026-12-01 |
+| 名前の禁止語リスト v0.2.0・判定の JS 版 | `play/data/name_rules/*.tsv`・`play/data/name_check.js` | **HENIQ が自作**（外部の辞書・サービスは使っていない）。TSV は `docs/golf-life-slot/design_v3/ranking/name_rules/` の複製（同一） | 自作 | 2026-12-01 |
+| 大会の対戦相手の名前・学校名の素材 | `play/data/name_pool.js` | HENIQ が新規に作成（姓 60・名 60・学校 24）。実在の人物・団体とは関係なし。禁止語リストでテスト | 自作 | 2026-12-01 |
+| アイコン・ストアの絵 | `store/art/icon.svg`・`store/art/card.svg`・`store/art/hero.svg` | HENIQ が SVG を手書き（`docs/release/make_store_art.py`） | 自作 | 2026-12-01 |
+| 共有用画像 | `store/art/og.png` | 上の `hero.svg` をヘッドレス Chrome で書き出し。文字は OS 標準のフォントで描いた画像（共通の注意を参照） | 自作 | 2026-12-01 |
+| スクリーンショット 5 枚 | `store/art/shot-main.png`・`shot-draw.png`・`shot-fork.png`・`shot-card.png`・`shot-collection.png` | 実際のゲーム画面をヘッドレス Chrome で撮影（ブラウザ上の撮影で、実機ではない）。文字は OS 標準のフォント | 自作 | 2026-12-01 |
+| 結果カードの画像（保存・共有） | `play/screens/card_image.js` | 端末内の Canvas に、コードで描く。フォントは OS 標準 | 自作 | 2026-12-01 |
+| UI モック 14 画面・未モック 8 画面のモック | `docs/golf-life-slot/design_v3/ui/`・`ui_approved/`・`ui_p7/` | HENIQ が作成。外部画像・フォントなし | 自作 | 2026-12-01 |
+| 参考ゲーム（野球人生スロット） | — | 着想（人生をスロットで進める仕組み）だけ。**文章・画像・音・コード・数値は使っていない** | — | 2026-12-01 |
+| 外部素材・外部コード・外部ライブラリ | なし | — | — | 2026-12-01 |

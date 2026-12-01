@@ -1,0 +1,95 @@
+/* デザイントークン。承認済みUI（design_v3/ui_approved、デザインシステム「フェアウェイ・ジャーナル」）の値だけを定義する。
+   画面・部品の CSS は、ここの変数だけを使う（色・寸法の直書きをしない）。ダークモード・外部フォント・外部画像は使わない。 */
+:root {
+  /* 色 */
+  --sky: #D8EBFA; --sky-2: #8EC5F5; --fairway: #A8D672; --fairway-2: #7FBF5A; --green-deep: #2E6B3A;
+  --sand: #EAD9B0; --paper: #FBF7EC; --sheet: #FFFEFA; --page: #F1E9D3;
+  --navy: #12294A; --navy-2: #1D3B66; --navy-3: #0C1D36; --slate: #5B6B80;
+  --brass: #F2C14E; --brass-l: #FBE7AE; --brass-d: #7A5C14;
+  --coral: #C23B2E; --pine: #1F7A4D; --azure: #2B6CC4;
+  --scrim: rgba(18, 41, 74, .55);
+  /* 画面 1〜5 の透明度つきの色（承認済みUIの値） */
+  --brass-hi: #F7D77E; --brass-dd: #C79A2A; --brass-a60: rgba(242, 193, 78, .6);
+  --sky-a12: rgba(216, 235, 250, .12); --sky-a22: rgba(216, 235, 250, .22); --sky-a94: rgba(216, 235, 250, .94); --paper-a94: rgba(251, 247, 236, .94);
+  --slate-a10: rgba(91, 107, 128, .1); --slate-a32: rgba(91, 107, 128, .32);
+  --disabled-bg: #C9D1DB; --disabled-fg: #46546A;
+  /* 段階 7 種（ショットの伸び：OB／ラフ／フェアウェイ／パーオン／ピン筋／チップイン／奇跡の一打） */
+  --t0: #8B95A1; --t1: #C9B26A; --t2: #2B6CC4; --t3: #1F7A4D; --t4: #C23B2E; --t5: #F2C14E;
+  --rb: linear-gradient(90deg, #E0443A, #F2A33A, #F2D84E, #3AA55D, #2B6CC4, #7C4CC0);
+  /* 書体 */
+  --serif: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
+  --sans: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --hand: "Klee", "Yu Kyokasho", "Hiragino Maru Gothic ProN", cursive;
+  /* 文字サイズ（本文は 14px 未満にしない。補足は 12px まで） */
+  --fs-xs: 12px; --fs-s: 14px; --fs-m: 16px; --fs-l: 18px; --fs-xl: 24px; --fs-num: 34px;
+  /* 余白（4px 単位。画面の左右は 16px） */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --gutter: 16px;
+  /* 角丸・影 */
+  --r-card: 16px; --r-chip: 10px; --r-pill: 999px;
+  --sh1: 0 1px 2px rgba(18, 41, 74, .12); --sh2: 0 8px 24px rgba(18, 41, 74, .18); --sh3: 0 12px 28px rgba(18, 41, 74, .26);
+  /* 動き（短 120／中 240／長 480ms） */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --dur-s: 120ms; --dur-m: 240ms; --dur-l: 480ms;
+  /* 操作 */
+  --tap: 44px; --tap-main: 56px;
+  --focus: 3px solid var(--azure);
+  /* 画面の最大幅（縦画面のスマートフォンを基準に、広い画面では中央に寄せる） */
+  --app-max: 480px;
+}
+
+/* GEN:BEGIN 画面 6〜14 の色（make_css_from_mock.py が生成。手で直さない） */
+:root {
+  --x-14633d: #14633d;
+  --x-1f55a0: #1f55a0;
+  --x-4caf50: #4caf50;
+  --x-5bc8f5: #5bc8f5;
+  --x-6be585: #6be585;
+  --x-7c5cd6: #7c5cd6;
+  --x-8a5a22: #8a5a22;
+  --x-8a6416: #8a6416;
+  --x-9aa5b1: #9aa5b1;
+  --x-9b2a20: #9b2a20;
+  --x-9b7bff: #9b7bff;
+  --x-b3bcc6: #b3bcc6;
+  --x-c8d0da: #c8d0da;
+  --x-c99a2e: #c99a2e;
+  --x-d6deea: #d6deea;
+  --x-d9cda8: #d9cda8;
+  --x-dde2e8: #dde2e8;
+  --x-dde3ea: #dde3ea;
+  --x-ddf0e4: #ddf0e4;
+  --x-e1e6ec: #e1e6ec;
+  --x-e1f2e8: #e1f2e8;
+  --x-e2ecfa: #e2ecfa;
+  --x-e4e9ee: #e4e9ee;
+  --x-e5484d: #e5484d;
+  --x-e8c9a0: #e8c9a0;
+  --x-eaf2fb: #eaf2fb;
+  --x-eef1f4: #eef1f4;
+  --x-eef1f5: #eef1f5;
+  --x-f2ec6b: #f2ec6b;
+  --x-f4f6f9: #f4f6f9;
+  --x-f59e0b: #f59e0b;
+  --x-f7d77a: #f7d77a;
+  --x-f7e3a6: #f7e3a6;
+  --x-fbe3df: #fbe3df;
+  --x-fbe6e3: #fbe6e3;
+  --x-fce9b0: #fce9b0;
+  --x-ff5f6d: #ff5f6d;
+  --x-ffc371: #ffc371;
+  --x-fff1ee: #fff1ee;
+  --x-fff3c4: #fff3c4;
+  --x-fff6d6: #fff6d6;
+  --x-fffdf5: #fffdf5;
+  --x-rgba-234-217-176-5: rgba(234,217,176,.5);
+  --x-rgba-234-217-176-55: rgba(234,217,176,.55);
+  --x-rgba-242-193-78-7: rgba(242,193,78,.7);
+  --x-rgba-251-247-236-9: rgba(251,247,236,.9);
+  --x-rgba-255-253-245-85: rgba(255,253,245,.85);
+  --x-rgba-255-253-245-88: rgba(255,253,245,.88);
+  --x-rgba-255-255-255-55: rgba(255,255,255,.55);
+  --x-rgba-255-255-255-72: rgba(255,255,255,.72);
+  --x-rgba-255-255-255-8: rgba(255,255,255,.8);
+}
+/* GEN:END */

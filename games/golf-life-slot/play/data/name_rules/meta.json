@@ -1,0 +1,25 @@
+{
+ "version": "0.2.0",
+ "updated": "2026-11-30",
+ "sha256": {
+  "blocklist.tsv": "6abd0d82e236b5f0dc983718b8afcd3318c751b44a8e1ae8cf83686609bd5bd0",
+  "allowlist.tsv": "9bcfbba8d545c51f4e307139eb35a1c351e79ca7839dd309abddb098b405d888",
+  "personal_info_patterns.tsv": "848df8a9ac4f8ff172d3105c286a9ca68b78b208dc02436f3d1b9e5d18153221"
+ },
+ "counts": {
+  "block_active": 61,
+  "block_retired": 18,
+  "allow_active": 9,
+  "patterns": 6,
+  "by_category": {
+   "DISCRIMINATION": 16,
+   "INAPPROPRIATE": 21,
+   "PERSONAL_INFO": 5,
+   "IMPERSONATION": 14,
+   "OTHER": 5
+  }
+ },
+ "status": "final",
+ "finalized": "2026-12-01",
+ "finalized_note": "禁止語リストの初期正式版（ユーザー指示による最終確認後）。以後の変更は CHANGELOG に新しい版の節を書いて行う。"
+}

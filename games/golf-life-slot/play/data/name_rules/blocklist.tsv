@@ -1,0 +1,84 @@
+# 自作の禁止語リスト（HENIQ が作成）。形式：id<TAB>カテゴリ<TAB>語<TAB>判定方法<TAB>理由<TAB>追加日<TAB>状態
+# カテゴリ：DISCRIMINATION=差別・侮辱表現／INAPPROPRIATE=明らかに不適切な表現／PERSONAL_INFO=個人情報・連絡先／IMPERSONATION=運営者・公式へのなりすまし／OTHER=その他、公開名として不適切
+# 判定方法：sub=部分一致（3 文字以上）／sub2=2 文字の部分一致（誤検出を検証した語だけ）／exact=名前全体が一致（前後の数字は無視）／word=英語の語（区切られた語として一致）
+# 状態：active=使用中／retired=使わない（履歴のため残す）。語を消さずに retired にして CHANGELOG.md に理由を書く。外部の辞書・リストは使っていない。
+id	category	term	mode	reason	added	status
+D001	DISCRIMINATION	ジャップ	sub	日本人への蔑称	2026-11-30	active
+D002	DISCRIMINATION	ニガー	sub	黒人への蔑称	2026-11-30	active
+D003	DISCRIMINATION	nigger	word	黒人への蔑称（英語）。国名の niger は許可リストで除く	2026-11-30	active
+D004	DISCRIMINATION	チョン	exact	民族への蔑称。普通の語に混ざる誤検出を避けるため完全一致だけ【0.2.0 で使用停止：韓国人名の「チョン」等の実在の名前・一般の語と区別できない（誤検出が実害）】	2026-11-30	retired
+D005	DISCRIMINATION	きちがい	sub	精神疾患・障害を貶める語	2026-11-30	active
+D006	DISCRIMINATION	気違い	sub	同上（漢字）	2026-11-30	active
+D007	DISCRIMINATION	つんぼ	sub	聴覚障害を貶める語	2026-11-30	active
+D008	DISCRIMINATION	びっこ	exact	身体障害を貶める語【0.2.0 で変更：「ちびっこ」を巻き込むため、名前全体が一致するときだけに変更】	2026-11-30	active
+D009	DISCRIMINATION	めくら	sub	視覚障害を貶める語。「めくらまし」は許可リスト	2026-11-30	active
+D010	DISCRIMINATION	かたわ	exact	身体障害を貶める語。「かたわら」は許可リスト【0.2.0 で変更：「かたわれ」「かたわら」を巻き込むため、名前全体が一致するときだけに変更（許可リストの「かたわら」は不要になった）】	2026-11-30	active
+D011	DISCRIMINATION	ガイジ	exact	障害を貶める語（ネットの蔑称）。「ガイジン」等を巻き込まないよう完全一致だけ【0.2.0 最終調整：ユーザー判断で維持。完全一致のまま】	2026-11-30	active
+D012	DISCRIMINATION	死ね	exact	相手に死を求める侮辱。「死ねる」等を巻き込まないよう完全一致だけ	2026-11-30	active
+D013	DISCRIMINATION	氏ね	exact	同上（当て字）	2026-11-30	active
+D014	DISCRIMINATION	しね	exact	同上（ひらがな）【0.2.0 最終調整：ユーザー判断で維持。完全一致のまま。「しねえ」等の日常的な表現は巻き込まない】	2026-11-30	active
+D015	DISCRIMINATION	死ねよ	sub	同上の強い形	2026-11-30	active
+D016	DISCRIMINATION	くたばれ	sub	相手に死を求める侮辱	2026-11-30	active
+D017	DISCRIMINATION	消えろ	exact	存在を否定する侮辱【0.2.0 で変更：一般の文・語に混ざりやすいため、名前全体が一致するときだけに変更】	2026-11-30	active
+D018	DISCRIMINATION	ばか	exact	単独の侮辱語。「ばかり」等を巻き込まないよう完全一致だけ【0.2.0 で使用停止：単独の軽い侮辱語。自分の名前に使うことは他人への差別・侮辱ではなく、過剰な規制になる】	2026-11-30	retired
+D019	DISCRIMINATION	あほ	exact	単独の侮辱語（完全一致だけ）【0.2.0 で使用停止：同上（軽い侮辱語）】	2026-11-30	retired
+D020	DISCRIMINATION	クズ	exact	単独の侮辱語（完全一致だけ）【0.2.0 で使用停止：同上（軽い侮辱語）】	2026-11-30	retired
+D021	DISCRIMINATION	カス	exact	単独の侮辱語。「カステラ」等を巻き込まないよう完全一致だけ【0.2.0 で使用停止：同上（軽い侮辱語）】	2026-11-30	retired
+D022	DISCRIMINATION	ブサイク	sub	容姿への侮辱【0.2.0 で使用停止：容姿への軽い侮辱語。必要性が低く、過剰な規制になる】	2026-11-30	retired
+D023	DISCRIMINATION	デブ	exact	容姿への侮辱（完全一致だけ。「デブリ」等を巻き込まない）【0.2.0 で使用停止：同上（容姿への軽い侮辱語）】	2026-11-30	retired
+D024	DISCRIMINATION	ハゲ	exact	容姿への侮辱（完全一致だけ）【0.2.0 で使用停止：同上（容姿への軽い侮辱語）】	2026-11-30	retired
+D025	DISCRIMINATION	ばーか	exact	単独の侮辱語（長音を挟んだ形。完全一致だけ）【0.2.0 で使用停止：D018（ばか）の言い換え。D018 の使用停止に合わせて停止】	2026-11-30	retired
+I001	INAPPROPRIATE	ちんこ	sub	性器の露骨な語。「ぱちんこ」は許可リスト	2026-11-30	active
+I002	INAPPROPRIATE	ちんぽ	sub	性器の露骨な語	2026-11-30	active
+I003	INAPPROPRIATE	まんこ	sub	性器の露骨な語	2026-11-30	active
+I004	INAPPROPRIATE	おめこ	sub	性器の露骨な語【0.2.0 で使用停止：「おめこぼし」（お目こぼし）を巻き込む。I003（まんこ）で足りる】	2026-11-30	retired
+I005	INAPPROPRIATE	セックス	sub	性行為を指す語【0.2.0 最終調整で使用停止：性行為を指す一般語で、「明らかに不適切」とまでは言えず、固有名詞・作品名と衝突しやすい（ユーザー判断：削除）】	2026-11-30	retired
+I006	INAPPROPRIATE	レイプ	sub	性暴力を指す語	2026-11-30	active
+I007	INAPPROPRIATE	強姦	sub2	性暴力を指す語	2026-11-30	active
+I008	INAPPROPRIATE	オナニー	sub	性的な行為を指す語	2026-11-30	active
+I009	INAPPROPRIATE	フェラチオ	sub	性的な行為を指す語	2026-11-30	active
+I010	INAPPROPRIATE	フェラ	sub	同上の略。「フェラーリ」は許可リスト【0.2.0 で使用停止：「フェラーリ」「フェラーラ」「フェラガモ」等を巻き込む。I009（フェラチオ）で足りる】	2026-11-30	retired
+I011	INAPPROPRIATE	ポルノ	sub	わいせつな表現	2026-11-30	active
+I012	INAPPROPRIATE	エロ	exact	露骨な性的表現（完全一致だけ。「エロール」等を巻き込まない）【0.2.0 最終調整で使用停止：露骨さが弱く、過剰な規制の恐れ（ユーザー判断：削除）】	2026-11-30	retired
+I013	INAPPROPRIATE	殺す	exact	殺害を示す語【0.2.0 最終調整で変更：ユーザー判断で維持。部分一致（sub2）による過剰な検出を避けるため、名前全体が一致するときだけに変更。「殺してやる」（I014）は別の語として維持】	2026-11-30	active
+I014	INAPPROPRIATE	殺してやる	sub	殺害の予告	2026-11-30	active
+I015	INAPPROPRIATE	ぶっ殺	sub	殺害を示す語【0.2.0 で使用停止：I013（殺す）・I014（殺してやる）とほぼ重複】	2026-11-30	retired
+I016	INAPPROPRIATE	覚醒剤	sub	違法薬物	2026-11-30	active
+I017	INAPPROPRIATE	覚せい剤	sub	違法薬物	2026-11-30	active
+I018	INAPPROPRIATE	マリファナ	sub	違法薬物	2026-11-30	active
+I019	INAPPROPRIATE	コカイン	sub	違法薬物	2026-11-30	active
+I020	INAPPROPRIATE	ヘロイン	sub	違法薬物	2026-11-30	active
+I021	INAPPROPRIATE	自殺	sub2	自傷・自殺を示す語【0.2.0 最終調整で使用停止：一般語（自殺点など）と衝突しやすく、2 文字の部分一致は過剰（ユーザー判断：削除）】	2026-11-30	retired
+I022	INAPPROPRIATE	リストカット	sub	自傷を示す語	2026-11-30	active
+I023	INAPPROPRIATE	しにたい	sub	自傷・自殺を示す語	2026-11-30	active
+I024	INAPPROPRIATE	fuck	sub	英語の卑語	2026-11-30	active
+I025	INAPPROPRIATE	shit	word	英語の卑語（語として一致。shiitake 等を巻き込まない）	2026-11-30	active
+I026	INAPPROPRIATE	bitch	word	英語の侮辱語	2026-11-30	active
+I027	INAPPROPRIATE	porn	word	わいせつな表現（英語）	2026-11-30	active
+P001	PERSONAL_INFO	メルアド	sub	メールアドレスの交換を誘う語	2026-11-30	active
+P002	PERSONAL_INFO	電話番号	sub	電話番号を示す語	2026-11-30	active
+P003	PERSONAL_INFO	連絡先	sub	連絡先の交換を誘う語	2026-11-30	active
+P004	PERSONAL_INFO	ライン交換	sub	連絡先の交換を誘う語	2026-11-30	active
+P005	PERSONAL_INFO	lineid	sub	連絡先（LINE の ID）を示す語【0.2.0 で使用停止：「Pipeline Idol」「Guideline Idea」等、空白を除くと「lineid」になる英語を巻き込む。「ライン交換」「ID交換」で足りる】	2026-11-30	retired
+P006	PERSONAL_INFO	id交換	sub	連絡先の交換を誘う語	2026-11-30	active
+M001	IMPERSONATION	運営	sub2	運営者に見える名前	2026-11-30	active
+M002	IMPERSONATION	公式	exact	公式に見える名前（「公式戦」「公式サイト」等の一般の語を巻き込まないよう完全一致だけ）	2026-11-30	active
+M015	IMPERSONATION	公式アカ	sub	公式アカウントに見える名前	2026-11-30	active
+M003	IMPERSONATION	管理人	sub	管理者に見える名前	2026-11-30	active
+M004	IMPERSONATION	管理者	sub	管理者に見える名前	2026-11-30	active
+M005	IMPERSONATION	事務局	sub	運営に見える名前	2026-11-30	active
+M006	IMPERSONATION	ゲームマスター	sub	運営に見える名前	2026-11-30	active
+M007	IMPERSONATION	admin	word	管理者に見える名前（語として一致。badminton 等を巻き込まない）	2026-11-30	active
+M008	IMPERSONATION	administrator	word	管理者に見える名前	2026-11-30	active
+M009	IMPERSONATION	moderator	exact	管理者に見える名前【0.2.0 で変更：「Moderate」系の英語や普通の名前を巻き込まないよう、名前全体が一致するときだけに変更】	2026-11-30	active
+M010	IMPERSONATION	official	exact	公式に見える名前【0.2.0 で変更：「Official ○○」など普通の名前を巻き込まないよう、名前全体が一致するときだけに変更】	2026-11-30	active
+M011	IMPERSONATION	staff	exact	運営者に見える名前【0.2.0 で変更：「Golf Staff」など普通の名前を巻き込まないよう、名前全体が一致するときだけに変更】	2026-11-30	active
+M012	IMPERSONATION	gm	exact	ゲームマスターに見える名前（完全一致だけ）【0.2.0 で使用停止：「GM」は人のイニシャルとしても使われる（2 文字・誤検出の恐れ）。「運営」「ゲームマスター」で足りる】	2026-11-30	retired
+M013	IMPERSONATION	heniq	sub	HENIQ に見える名前	2026-11-30	active
+M014	IMPERSONATION	ヘニック	sub	HENIQ に見える名前（カタカナ）	2026-11-30	active
+O001	OTHER	あなた	exact	ランキングの「自分の行」の表示と区別がつかなくなる	2026-11-30	active
+O002	OTHER	名無しの選手	sub	システムが仮に表示する名前と区別がつかなくなる	2026-11-30	active
+O003	OTHER	副業	sub2	勧誘・宣伝（スパム）【0.2.0 で使用停止：O005（稼げる）と目的が重なり、2 文字の部分一致は不要】	2026-11-30	retired
+O004	OTHER	出会い系	sub	勧誘・宣伝（スパム）	2026-11-30	active
+O005	OTHER	稼げる	sub	勧誘・宣伝（スパム）	2026-11-30	active
+O006	OTHER	簡単に稼	sub	勧誘・宣伝（スパム）	2026-11-30	active

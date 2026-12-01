@@ -1,0 +1,36 @@
+/* β 版の画面（タイトル・遊び方・設定）。色・書体・余白は共通トークンのみ。P7 のモック（design_v3/ui_p7/p7.css）から、この 3 画面の分だけ。 */
+.logo { text-align: center; padding-top: var(--sp-4); }
+.screen .logo small { display: block; font: 600 12px var(--sans); font-size: 12px; letter-spacing: .3em; color: var(--slate); }
+.logo h1 { font: 700 38px/1.2 var(--serif); letter-spacing: .05em; }
+.logo p { font: 400 14px var(--sans); color: var(--slate); margin-top: var(--sp-1); }
+.ttlrow { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.beta { display: inline-block; vertical-align: middle; padding: 2px 10px; border-radius: var(--r-pill); background: var(--coral); color: #fff; font: 700 14px/1.4 var(--sans); letter-spacing: .08em; }
+.hero { border-radius: var(--r-card); overflow: hidden; box-shadow: var(--sh2); line-height: 0; }
+.hero svg { width: 100%; height: auto; display: block; }
+.betanote { font-size: 13px; line-height: 1.7; background: var(--sheet); border: 1px dashed var(--coral); border-radius: var(--r-card); padding: 8px 12px; }
+.betanote b { color: var(--coral); }
+.ver { text-align: center; font-size: 12px; color: var(--slate); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.two .tee { width: 100%; padding: 0 var(--sp-2); }
+.mini-links { display: flex; justify-content: center; gap: var(--sp-4); font-size: var(--fs-xs); flex-wrap: wrap; }
+.lk { background: none; border: 0; font: inherit; color: var(--slate); text-decoration: underline; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+a.tee.mail { text-decoration: none; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 14px; margin: 0; }
+.kv dt { color: var(--slate); font-size: 12px; }
+.kv dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kv.wide { grid-template-columns: 1fr; }
+.kv dd.plain { font-weight: 400; margin-bottom: 6px; }
+.p13 { font-size: 13px; line-height: 1.7; margin: 0; }
+.bl { margin: 4px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.7; }
+.steps3 { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.steps3 li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; }
+.steps3 i { width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: var(--paper); display: grid; place-items: center; font: 700 14px var(--sans); font-style: normal; }
+.steps3 b { font-size: 14px; display: block; }
+.steps3 span { font-size: 12px; color: var(--slate); }
+.slider { display: flex; align-items: center; gap: var(--sp-3); min-height: 48px; }
+.slider input[type=range] { flex: 1; min-height: 44px; accent-color: var(--navy); }
+.slider b { font: 700 18px var(--sans); min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; }
+.choice3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--sand); padding: 4px; border-radius: var(--r-chip); }
+.choice3 button { text-align: center; min-height: 48px; border: 0; border-radius: var(--r-chip); background: transparent; color: var(--navy); font: 700 14px var(--sans); cursor: pointer; }
+.choice3 button.on { background: var(--navy); color: var(--paper); }
+.tee.danger { border-color: var(--coral); color: var(--coral); margin-top: 8px; }

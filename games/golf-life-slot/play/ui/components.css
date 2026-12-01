@@ -1,0 +1,98 @@
+/* 共通部品の見た目。値は tokens.css の変数だけを使う。承認済みUIの部品（TeeButton・InfoSheet・ShotPill・LifeBar・Toast・Empty など）が基準。 */
+.ic { width: 18px; height: 18px; flex: none; display: inline-block; vertical-align: middle; }
+.ic.mk { color: var(--c); --stk: #fff; --sw: 2.4; stroke: var(--stk); stroke-width: var(--sw); stroke-linejoin: round; paint-order: stroke; }
+
+/* ---- 見出し ---- */
+.h1 { font: 700 var(--fs-xl)/1.4 var(--serif); letter-spacing: .04em; }
+.h2 { font: 700 var(--fs-l)/1.4 var(--serif); letter-spacing: .04em; }
+.h3 { font: 700 15px/1.4 var(--serif); letter-spacing: .04em; }
+.memo { font-size: var(--fs-xs); color: var(--slate); line-height: 1.5; }
+.body-s { font-size: var(--fs-s); line-height: 1.6; }
+
+/* ---- ボタン（TeeButton：高さ 56px のピル。主操作は画面下の 1 ボタン） ---- */
+.tee { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: var(--tap-main); padding: 0 var(--sp-5); border-radius: var(--r-pill); background: var(--navy); color: var(--paper); font: 700 var(--fs-l)/1 var(--sans); letter-spacing: .06em; box-shadow: var(--sh2);
+  transition: transform var(--dur-s) var(--ease), box-shadow var(--dur-s) var(--ease), background var(--dur-s) var(--ease); }
+.tee .ic { width: 24px; height: 24px; color: var(--brass); }
+.tee:hover { background: var(--navy-2); transform: translateY(-2px); box-shadow: var(--sh3); }
+.tee:active { background: var(--navy-3); transform: translateY(1px) scale(.985); box-shadow: var(--sh1); }
+.tee.ghost { background: var(--paper); color: var(--navy); border: 2px solid var(--navy); box-shadow: var(--sh1); }
+.tee.ghost .ic { color: var(--navy); }
+.tee.ghost:hover { background: var(--sky); }
+.tee.compact { min-height: var(--tap); font-size: var(--fs-m); padding: 0 var(--sp-4); width: auto; }
+.tee[disabled], .tee[aria-disabled="true"] { background: var(--sand); color: var(--slate); box-shadow: none; cursor: not-allowed; transform: none; }
+.tee[aria-busy="true"] { cursor: progress; }
+.tee:focus-visible { outline: var(--focus); outline-offset: 3px; }
+.tee-hint { text-align: center; font-size: var(--fs-xs); color: var(--slate); }
+
+/* ---- カード（InfoSheet：紙の上の白いカード） ---- */
+.sheet { background: var(--sheet); border: 1px solid var(--sand); border-radius: var(--r-card); box-shadow: var(--sh1); padding: 10px var(--sp-3); }
+.sheet-h { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-2); margin-bottom: 6px; }
+.sheet-h h3 { font: 700 15px var(--serif); letter-spacing: .04em; }
+.sheet-h span { font-size: var(--fs-xs); color: var(--slate); }
+
+/* ---- ラベル（ShotPill：形＋色＋文字。色だけで伝えない） ---- */
+.s0 { --c: var(--t0); --on: var(--navy); } .s1 { --c: var(--t1); --on: var(--navy); } .s2 { --c: var(--t2); --on: #fff; }
+.s3 { --c: var(--t3); --on: #fff; } .s4 { --c: var(--t4); --on: #fff; } .s5 { --c: var(--t5); --on: var(--navy); } .s6 { --c: var(--navy); --on: var(--navy); }
+.sp { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 var(--sp-3) 0 var(--sp-2); border-radius: var(--r-pill); background: var(--c); color: var(--on); font: 700 var(--fs-s)/1 var(--sans); white-space: nowrap; box-shadow: var(--sh1); }
+.sp .ic { width: 20px; height: 20px; }
+.sp em { font-style: normal; font-size: 15px; }
+.sp.s6 { background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--rb) border-box; border: 2px solid transparent; color: var(--navy); padding-left: 6px; }
+.chip { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 24px; padding: 2px var(--sp-2); border-radius: var(--r-chip); background: var(--sand); color: var(--navy); font: 700 var(--fs-xs)/1.3 var(--sans); }
+.chip.up { background: var(--coral); color: #fff; } .chip.down { background: var(--slate); color: #fff; } .chip.gold { background: var(--brass); }
+
+/* ---- 数値表示（順位札の数字：見出しの明朝・大きい数字） ---- */
+.stat { display: flex; flex-direction: column; min-width: 0; }
+.stat .cap { white-space: nowrap; font-size: var(--fs-xs); color: var(--slate); line-height: 1.3; }
+.stat .big { white-space: nowrap; font: 700 var(--fs-num)/1.05 var(--serif); letter-spacing: .01em; }
+.stat .big small { font: 700 var(--fs-s) var(--sans); margin-left: 2px; }
+
+/* ---- ゲージ（段階メーター：セグメント。値は文字でも併記する） ---- */
+.mt { display: grid; grid-template-columns: 108px 1fr 38px; align-items: center; gap: var(--sp-2); min-height: 24px; }
+.mt .lbl { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: var(--sp-1); }
+.mt .lbl .ic { width: 14px; height: 14px; }
+.seg { display: flex; gap: 3px; }
+.seg i { flex: 1; height: 10px; border-radius: 3px; background: var(--sand); }
+.seg.g i.on { background: var(--navy); } .seg.e i.on { background: var(--azure); } .seg.r i.on { background: var(--coral); } .seg.m i.on { background: var(--brass-d); }
+.mt .vv { font: 700 var(--fs-xs) var(--sans); color: var(--slate); text-align: right; }
+
+/* ---- 人生バー（ヘッダー：6 段階と現在位置） ---- */
+.life-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-2); }
+.life-name { font: 700 17px/1.3 var(--serif); }
+.life-name small { font: 400 var(--fs-xs) var(--sans); color: var(--slate); margin-left: 6px; }
+.life-sub { font-size: var(--fs-xs); color: var(--slate); font-weight: 600; }
+.holes { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--sp-1); margin-top: 14px; height: 12px; align-items: end; }
+.holes i { display: block; height: 8px; border-radius: var(--sp-1); background: var(--navy); }
+.holes i.now { height: 12px; background: var(--brass); box-shadow: 0 0 0 2px var(--navy); position: relative; }
+.holes i.rest { background: var(--sand); }
+.holes i .flag { position: absolute; left: 50%; margin-left: -3px; bottom: 100%; margin-bottom: 1px; width: 18px; height: 18px; color: var(--coral); }
+.holes-lbl { display: flex; justify-content: space-between; margin-top: 3px; font-size: var(--fs-xs); color: var(--slate); }
+.holes-lbl b { color: var(--navy); }
+
+/* ---- 通知（Toast：短いお知らせ） ---- */
+.toast { display: flex; align-items: center; gap: 10px; padding: 10px 14px; min-height: 48px; border-radius: var(--r-card); background: var(--navy); color: var(--paper); box-shadow: var(--sh2); font: 600 var(--fs-s)/1.4 var(--sans); }
+.toast .ic { width: 22px; height: 22px; color: var(--brass); }
+.toast small { display: block; font-weight: 400; font-size: var(--fs-xs); color: var(--sky); }
+.toast.is-error { background: var(--coral); }
+.toast.is-error .ic, .toast.is-error small { color: #fff; }
+
+/* ---- モーダル・確認ダイアログ ---- */
+.scrim { position: absolute; inset: 0; background: var(--scrim); display: flex; align-items: center; justify-content: center; padding: var(--gutter); animation: fade-in var(--dur-m) var(--ease); }
+.dialog { width: 100%; max-height: 100%; overflow-y: auto; background: var(--sheet); border: 1px solid var(--sand); border-radius: var(--r-card); box-shadow: var(--sh2); padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3); animation: pop-in var(--dur-m) var(--ease); }
+.dialog-actions { display: flex; flex-direction: column; gap: var(--sp-2); }
+.dialog-actions.row { flex-direction: row; } .dialog-actions.row .tee { flex: 1; font-size: var(--fs-m); }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* ---- 読み込み中・データなし・エラー ---- */
+.loading { display: flex; align-items: center; justify-content: center; gap: var(--sp-2); padding: var(--sp-5) var(--sp-4); color: var(--slate); font-size: var(--fs-s); }
+.loading i { width: 10px; height: 10px; border-radius: 50%; background: var(--brass); animation: dot var(--dur-l) var(--ease) infinite alternate; }
+.loading i:nth-child(2) { animation-delay: 120ms; } .loading i:nth-child(3) { animation-delay: 240ms; }
+@keyframes dot { from { transform: scale(.6); opacity: .5; } to { transform: scale(1); opacity: 1; } }
+.empty { border: 2px dashed var(--slate); border-radius: var(--r-card); padding: 14px; text-align: center; color: var(--slate); font-size: 13px; background: #fff; }
+.empty b { display: block; color: var(--navy); font: 700 15px var(--serif); }
+.errbox { border: 2px solid var(--coral); border-radius: var(--r-card); padding: var(--sp-3) var(--sp-4); background: var(--sheet); display: flex; flex-direction: column; gap: var(--sp-2); }
+.errbox b { font: 700 15px var(--serif); color: var(--coral); }
+
+/* ---- スクロール領域 ---- */
+.scroll { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; min-height: 0; }
+.stack { display: flex; flex-direction: column; gap: var(--sp-2); }

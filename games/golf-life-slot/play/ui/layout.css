@@ -1,0 +1,42 @@
+/* 共通レイアウト：アプリ全体の表示領域・ヘッダー・画面領域・フッター・セーフエリア・レスポンシブ。 */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; height: 100%; }
+body { margin: 0; height: 100%; min-width: 320px; background: var(--page); color: var(--navy); font: 400 var(--fs-s)/1.5 var(--sans); font-variant-numeric: tabular-nums; overscroll-behavior: none; }
+h1, h2, h3, h4, p { margin: 0; }
+ul, ol, dl, dd, dt { margin: 0; padding: 0; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; padding: 0; background: none; text-align: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:focus-visible { outline: var(--focus); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.serif { font-family: var(--serif); }
+
+#app { position: relative; display: flex; flex-direction: column; height: 100vh; height: 100dvh; width: 100%; max-width: var(--app-max); margin: 0 auto; background: var(--paper); overflow: hidden;
+  padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+.app-header { flex: none; padding: calc(env(safe-area-inset-top) + var(--sp-2)) var(--gutter) var(--sp-2); }
+.app-header:empty { display: none; }
+.app-header:empty + .app-screens { padding-top: env(safe-area-inset-top); }
+.app-screens { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.app-toasts { position: absolute; left: var(--gutter); right: var(--gutter); top: calc(env(safe-area-inset-top) + var(--sp-2)); z-index: 30; display: flex; flex-direction: column; gap: var(--sp-2); pointer-events: none; }
+.app-toasts > * { pointer-events: auto; }
+.app-overlay { position: absolute; inset: 0; z-index: 20; }
+.app-overlay:empty { display: none; }
+
+/* 1 画面：本文（スクロール）＋下のボタン領域。主操作は画面下の 1 ボタン */
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--paper); }
+.screen-body { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: var(--sp-1) var(--gutter) var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2); }
+.screen-body > * { flex: none; }
+.screen-foot { flex: none; padding: var(--sp-2) var(--gutter) calc(env(safe-area-inset-bottom) + var(--sp-3)); display: flex; flex-direction: column; gap: var(--sp-2); }
+.screen-foot:empty { display: none; }
+
+/* 画面切り替え：入る画面は下から 8px・透明から。出る画面は透明へ（長さ＝中 240ms） */
+.screen.is-enter { opacity: 0; transform: translateY(8px); }
+.screen.is-leave { opacity: 0; pointer-events: none; }
+.screen { transition: opacity var(--dur-m) var(--ease), transform var(--dur-m) var(--ease); }
+
+/* 広い画面（768px 以上）：縦画面の列を中央に置き、紙の列に影を付ける */
+@media (min-width: 768px) {
+  #app { box-shadow: var(--sh2); }
+}
+/* 低い画面（横向きのスマートフォンなど） */
+@media (max-height: 480px) {
+  .screen-foot { padding-bottom: calc(env(safe-area-inset-bottom) + var(--sp-2)); }
+}

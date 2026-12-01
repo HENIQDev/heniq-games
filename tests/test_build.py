@@ -232,7 +232,7 @@ class StoreBuildTest(unittest.TestCase):
     # ---- 公開の関門 ----
     def test_release_build_has_no_drafts(self):
         ids = build.build(release=True, out=tempfile.mkdtemp())
-        self.assertEqual(sorted(ids), ["butt-sumo", "crowd-sprint-3d", "stone-dash"])  # 公開済みは、承認された 3 本だけ（stone-dash は 2026-11-26 に承認）。draft は含まれない
+        self.assertEqual(sorted(ids), ["butt-sumo", "crowd-sprint-3d", "golf-life-slot", "stone-dash"])  # 公開済みは、承認された 4 本だけ（stone-dash は 2026-11-26、golf-life-slot は 2026-12-02 に Web β 版として承認）。draft は含まれない
 
     def test_release_blockers(self):
         site = catalog.load_site()
@@ -261,7 +261,7 @@ class StoreBuildTest(unittest.TestCase):
     def test_release_build_strips_dev_files_and_publishes_only_finished(self):
         out = Path(tempfile.mkdtemp()) / "dist"
         ids = build.build(release=True, out=out)
-        self.assertEqual(sorted(ids), ["butt-sumo", "crowd-sprint-3d", "stone-dash"])  # 公開するのは、承認された 3 本だけ
+        self.assertEqual(sorted(ids), ["butt-sumo", "crowd-sprint-3d", "golf-life-slot", "stone-dash"])  # 公開するのは、承認された 4 本だけ
         self.assertFalse((out / "crowd-sprint-3d" / "bot.js").exists(), "検証用の bot.js が公開物に入っている")
         self.assertTrue((out / "stone-dash" / "about" / "index.html").exists())     # iOS は詳細ページだけ（本体は無い）
         self.assertFalse((out / "stone-dash" / "index.html").exists())
@@ -288,7 +288,7 @@ class StoreBuildTest(unittest.TestCase):
         site = catalog.load_site()
         games = catalog.load_games(catalog.load_genres())
         pub = [g for g in games if g["status"] == "published"]
-        self.assertEqual(sorted(g["id"] for g in pub), ["butt-sumo", "crowd-sprint-3d", "stone-dash"])
+        self.assertEqual(sorted(g["id"] for g in pub), ["butt-sumo", "crowd-sprint-3d", "golf-life-slot", "stone-dash"])
         self.assertEqual(catalog.release_blockers(games, site), [])
         self.assertTrue(site["privacy_finalized"])
 
