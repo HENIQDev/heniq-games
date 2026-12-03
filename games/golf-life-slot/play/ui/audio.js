@@ -46,6 +46,25 @@ export const EFFECTS = {
   card: (c, o, t) => { [60, 67, 72].forEach((n, i) => tone(c, o, t + i * 0.12, 'triangle', NOTE(n), NOTE(n), 0.5, 0.4)); return 0.9; },
 };
 
+// 演出用の効果音（v3 で追加。同じく、コードで合成したオリジナル）。成長・期待感・ランク別のファンファーレ。既存の EFFECTS とは別に持つ（既存の 15 種は変えない）
+const chord = (c, o, t, ns, type, dur, peak, spread = 0) => ns.forEach((n, i) => tone(c, o, t + i * spread, type, NOTE(n), NOTE(n), dur, peak));
+export const FX_EFFECTS = {
+  tick: (c, o, t) => { tone(c, o, t, 'triangle', 1200, 1400, 0.03, 0.25); return 0.08; },
+  gS: (c, o, t) => { tone(c, o, t, 'sine', NOTE(67), NOTE(67), 0.18, 0.4); return 0.3; },
+  gM: (c, o, t) => { chord(c, o, t, [67, 72], 'triangle', 0.22, 0.42, 0.06); return 0.4; },
+  gL: (c, o, t) => { chord(c, o, t, [72, 76, 79], 'triangle', 0.26, 0.42, 0.06); noise(c, o, t + 0.18, 0.08, 0.15, 6000); return 0.55; },
+  gX: (c, o, t) => { chord(c, o, t, [72, 76, 79, 84], 'triangle', 0.32, 0.45, 0.07); chord(c, o, t + 0.3, [88, 91], 'sine', 0.6, 0.3, 0.08); noise(c, o, t + 0.3, 0.2, 0.2, 7000); return 1.0; },
+  riser: (c, o, t) => { tone(c, o, t, 'sawtooth', 180, 1500, 0.9, 0.16); noise(c, o, t, 0.9, 0.08, 2500); return 1.0; },
+  reel: (c, o, t) => { noise(c, o, t, 0.04, 0.5, 2200); tone(c, o, t, 'square', 220, 110, 0.07, 0.3); return 0.15; },
+  reach: (c, o, t) => { tone(c, o, t, 'sine', 90, 80, 0.2, 0.7); tone(c, o, t + 0.35, 'sine', 90, 80, 0.2, 0.7); tone(c, o, t + 0.1, 'triangle', NOTE(84), NOTE(84), 0.7, 0.2); return 0.9; },
+  fD: (c, o, t) => { tone(c, o, t, 'sine', NOTE(60), NOTE(60), 0.5, 0.35); return 0.6; },
+  fC: (c, o, t) => { chord(c, o, t, [60, 67], 'sine', 0.5, 0.4, 0.12); return 0.75; },
+  fB: (c, o, t) => { chord(c, o, t, [60, 64, 67, 72], 'triangle', 0.7, 0.4, 0.08); return 1.0; },
+  fA: (c, o, t) => { chord(c, o, t, [67, 72, 76, 79, 84], 'triangle', 0.4, 0.42, 0.09); chord(c, o, t + 0.5, [72, 76, 79, 84], 'sawtooth', 1.1, 0.12); noise(c, o, t + 0.5, 0.3, 0.2, 7000); return 1.7; },
+  fS: (c, o, t) => { chord(c, o, t, [60, 64, 67, 72, 76, 79], 'triangle', 0.34, 0.45, 0.08); chord(c, o, t + 0.55, [72, 76, 79, 84, 88, 91], 'triangle', 0.5, 0.45, 0.07); chord(c, o, t + 1.15, [76, 79, 84, 88, 91, 96], 'sine', 1.6, 0.4, 0.06); chord(c, o, t + 1.1, [72, 79, 84], 'sawtooth', 1.8, 0.12); noise(c, o, t + 1.15, 0.5, 0.25, 6500); return 3.0; },
+};
+const ALL_EFFECTS = { ...EFFECTS, ...FX_EFFECTS };
+
 export class Sound {
   constructor({ getVolume = () => 70, AudioCtx = globalThis.AudioContext || globalThis.webkitAudioContext } = {}) {
     this.getVolume = getVolume; this.AudioCtx = AudioCtx; this.ctx = null; this.master = null; this.log = [];
@@ -60,7 +79,7 @@ export class Sound {
   get volume() { return Math.max(0, Math.min(100, this.getVolume())) / 100; }
   play(name, delay = 0) {
     this.log.push(name);
-    const fx = EFFECTS[name];
+    const fx = ALL_EFFECTS[name];
     const v = this.volume;
     if (!fx || v <= 0 || !this.ctx) return 0;
     this.master.gain.value = v * 0.5;
@@ -71,12 +90,12 @@ export class Sound {
 // テスト・確認用：効果音を OfflineAudioContext で描き出す（サンプルの配列を返す）
 export async function renderEffect(name, sampleRate = 22050) {
   const probe = new OfflineAudioContext(1, sampleRate, sampleRate);
-  const len = EFFECTS[name](probe, probe.createGain(), 0);
+  const len = ALL_EFFECTS[name](probe, probe.createGain(), 0);
   const oc = new OfflineAudioContext(1, Math.ceil((len + 0.3) * sampleRate), sampleRate);
   const m = oc.createGain();
   m.gain.value = 0.5;
   m.connect(oc.destination);
-  const dur = EFFECTS[name](oc, m, 0);
+  const dur = ALL_EFFECTS[name](oc, m, 0);
   const buf = await oc.startRendering();
   return { samples: buf.getChannelData(0), duration: dur, sampleRate };
 }

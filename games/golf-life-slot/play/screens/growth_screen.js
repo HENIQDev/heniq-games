@@ -8,6 +8,8 @@ import { noLifeScreen } from './main_screen.js';
 import { deltaChip } from './draw_screen.js';
 import { proceed, SCENE_LABEL } from './nav.js';
 import { S } from '../app/screens.js';
+import { countUp, halo, growthLevel, GROWTH_SOUND, whenConnected } from '../ui/fx.js';
+import { isReducedMotion } from '../ui/motion.js';
 
 export function growthScreen(ctx) {
   return {
@@ -47,6 +49,17 @@ export function growthScreen(ctx) {
         const sp = sparkSvg({ history: info.history, w: 334, h: 112, labels: true });
         body.append(h('div', { class: 'sheet' }, h('div', { class: 'sheet-h' }, h('h3', { text: '年齢 × 同い年の位置' }), h('span', { text: '上ほど上位' })), sp));
       }
+      // 演出：数字が増える・大きな伸びの光と音（動きを弱める設定では、光と音だけ）
+      whenConnected(body, () => {
+        const reduce = isReducedMotion(); let maxD = 0;
+        [...body.querySelectorAll('.gr')].forEach((row, i) => {
+          const d = step.sk[i] - before[i]; if (d > maxD) maxD = d;
+          countUp(row.querySelector('.v'), before[i], step.sk[i], { reduce, sound: ctx.sound });
+          halo(row.querySelector('.chip'), growthLevel(d), { reduce });
+        });
+        const big = body.querySelector('.tot .big'); if (big) countUp(big, prevTotal, step.total, { reduce });
+        const lv = growthLevel(maxD); if (lv && ctx.sound) ctx.sound.play(GROWTH_SOUND[lv]);
+      });
       const next = () => proceed(ctx, S.GROWTH);
       return { el: h('section', { 'aria-label': '成長・能力・順位' }, body, h('div', { class: 'screen-foot' }, button({ label: '次の年へ', onClick: next }))) };
     },

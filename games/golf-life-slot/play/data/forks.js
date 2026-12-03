@@ -31,6 +31,20 @@ export const FORKS = Object.freeze({
     { label: '海外ツアーに挑戦する', confirm: '海外に挑戦する', who: 'マネージャー', line: '「最初は苦労する。メジャーと賞金を狙おう。」', axes: [3, 3, 3, 4], tilt: null }] },
 });
 
+// ---- エンジン v3 の分かれ道：4 軸は v3 の対比較（docs/p3/derive_fork_axes_v3.py → fork_axes_result_v3.json。テストで照合）、型（安定・成長・挑戦）は設計 ----
+export const AXES_V3 = Object.freeze({
+  A: [[2, 2, 4, 4], [4, 4, 2, 2]], B: [[5, 3, 1, 1], [1, 3, 5, 5]], C: [[1, 1, 5, 4], [5, 5, 1, 2]],
+  D: [[2, 2, 4, 4], [4, 4, 2, 2]], E: [[3, 3, 3, 1], [3, 3, 3, 5]], F: [[4, 3, 3, 3], [2, 3, 3, 3]],
+});
+export const STYLE_V3 = Object.freeze({ A: ['成長型', '安定型'], B: ['安定型', '挑戦型'], C: ['挑戦型', '安定型'], D: ['成長型', '挑戦型'], E: ['安定型', '挑戦型'], F: ['安定型', '挑戦型'] });
+export const FORK_NOTE_V3 = '差はこのカードの中での比べ方です。型：安定＝ばらつきが小さい／成長＝後半に強い／挑戦＝当たれば大きい。';
+// 人生のエンジンの版に合わせた分かれ道の定義（v2 は従来どおり）
+export function forkDef(key, engine) {
+  const d = FORKS[key];
+  if (!d || engine !== 'v3') return d;
+  return { ...d, options: d.options.map((o, i) => ({ ...o, axes: AXES_V3[key][i], style: STYLE_V3[key][i] })) };
+}
+
 // いま分かれ道のカードを出す位置か。位置はログの構造で決める（年齢ではない）：
 //  A＝最初／B＝ジュニア全国の直後／C＝中学選手権の直後／D＝高校選手権の直後／F＝進路（career）の直後（全員）／E＝同じ位置（プロ入りした人だけ）
 export function forkPoints(view) {

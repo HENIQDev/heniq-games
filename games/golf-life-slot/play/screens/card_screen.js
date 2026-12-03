@@ -8,6 +8,7 @@ import { cardBlob, saveBlob, shareBlob } from './card_image.js';
 import { ACE_NOTE } from './tournament_screen.js';
 import { S } from '../app/screens.js';
 import { svgFrom } from './parts.js';
+import { rankReveal } from '../ui/fx.js';
 import { noLifeScreen } from './main_screen.js';
 
 const starsEl = (n) => h('span', { class: 'st', 'aria-label': '星' + n }, h('span', { text: '★'.repeat(n) }), n < 5 ? h('span', { class: 'e', text: '☆'.repeat(5 - n) }) : null);
@@ -93,7 +94,9 @@ export function cardScreen(ctx, kind) {
         button({ label: '称号コレクション', kind: 'ghost', onClick: () => router.go(S.COLLECTION) }),
         button({ label: 'ランキングに登録', kind: 'ghost', onClick: () => router.go(S.REGISTER) })));
       const foot = h('div', { class: 'screen-foot' }, button({ label: 'タイトルへ', onClick: () => router.reset(S.TITLE) }));
-      return { el: h('section', { class: 'v2', 'aria-label': kind === 'pro' ? '結果カード（プロ）' : '結果カード（アマの最高峰）' }, body, foot) };
+      const sec = h('section', { class: 'v2', 'aria-label': kind === 'pro' ? '結果カード（プロ）' : '結果カード（アマの最高峰）' }, body, foot);
+      if (!flow.revealed && r.grade) { flow.revealed = true; sec.append(rankReveal({ grade: r.grade, title: r.title, sound: ctx.sound }).el); }   // ランク発表（1 人生に 1 回。スキップ可）
+      return { el: sec };
     },
   };
 }

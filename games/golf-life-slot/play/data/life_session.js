@@ -1,14 +1,13 @@
-// 人生の実行管理。エンジン v2 の simulateLife を呼び、記録（view）を 1 手ずつ進める。
+// 人生の実行管理。エンジン（v2／v3。engines.js）の simulateLife を呼び、記録（view）を 1 手ずつ進める。
 // - 同じ seed・同じ forced なら同じ人生（決定論）。分かれ道の選択は forced に足して同じ seed で再計算する。
 // - 選択のあとで、すでに進んだ部分（pos より前）が変わるなら、その選択は拒否して元に戻す（巻き戻し・取り消しはしない）。
 // - 保存は {seed, forced, pos, mode, calHash, digest} だけ。再開はエンジンの再計算で復元し、digest で一致を確かめる。
-import { simulateLife } from '../engine_v2/index.js';
-import { FORK_KEYS } from '../engine_v2/params.js';
+import { ENGINES, FORK_KEYS, LEGACY_ENGINE, isEngineId } from './engines.js';
 import { buildView } from './life_view.js';
 import { isValidSeed } from './seed.js';
 import { fnv1a } from './hash.js';
 
-export const ENGINE_ID = 'v2';
+export const ENGINE_ID = LEGACY_ENGINE;   // 版を指定しないときの既定（v2）。新しい人生の版は AppState が指定する（engines.js の CURRENT_ENGINE）。保存済みの人生は、記録された版で再開する
 export const MODES = ['practice', 'ranked'];     // ranked は P6 以降（サーバー発行のシード）。P1 では practice だけを使う
 
 export class LifeError extends Error {
@@ -34,7 +33,9 @@ function checkForced(forced) {
 }
 
 export class LifeSession {
-  constructor({ seed, forced = {}, pos = 0, mode = 'practice', cal, calHash }) {
+  constructor({ seed, forced = {}, pos = 0, mode = 'practice', cal, calHash, engine = ENGINE_ID }) {
+    if (!isEngineId(engine)) throw new LifeError('BAD_ENGINE', 'エンジンの版が不正：' + engine);
+    this.engineId = engine;
     if (!isValidSeed(seed)) throw new LifeError('BAD_SEED', 'seed が不正');
     if (!MODES.includes(mode)) throw new LifeError('BAD_MODE', 'モードが不正：' + mode);
     if (!cal) throw new LifeError('NO_CAL', '校正表がありません');
@@ -46,7 +47,7 @@ export class LifeSession {
   }
 
   _run() {
-    const L = simulateLife(this.seed, this.forced, this.cal);
+    const L = ENGINES[this.engineId].simulateLife(this.seed, this.forced, this.cal);
     this.engine = L;                                   // エンジンの出力（読み取り専用として扱う）
     this.view = buildView(L, this.cal);                // 画面表示用データ（エンジンの出力とは別）
     this.digest = lifeDigest(L);
@@ -81,15 +82,15 @@ export class LifeSession {
   }
 
   serialize() {
-    return { engine: ENGINE_ID, seed: this.seed, forced: { ...this.forced }, pos: this.pos, mode: this.mode, calHash: this.calHash, digest: this.digest };
+    return { engine: this.engineId, seed: this.seed, forced: { ...this.forced }, pos: this.pos, mode: this.mode, calHash: this.calHash, digest: this.digest };
   }
 
   // 保存した記録から再開する。エンジン・校正表の版が違う／再計算の指紋が違うときはエラー（呼び出し側が破棄して新しく始める）
   static restore(rec, { cal, calHash }) {
     if (!rec || typeof rec !== 'object') throw new LifeError('BAD_RECORD', '記録が不正');
-    if (rec.engine !== ENGINE_ID) throw new LifeError('ENGINE_MISMATCH', 'エンジンの版が違います');
+    if (!isEngineId(rec.engine)) throw new LifeError('ENGINE_MISMATCH', 'エンジンの版が違います');
     if ((rec.calHash || null) !== (calHash || null)) throw new LifeError('CAL_MISMATCH', '校正表の版が違います');
-    const s = new LifeSession({ seed: rec.seed, forced: rec.forced, pos: rec.pos, mode: rec.mode, cal, calHash });
+    const s = new LifeSession({ seed: rec.seed, forced: rec.forced, pos: rec.pos, mode: rec.mode, cal, calHash, engine: rec.engine });
     if (s.digest !== rec.digest) throw new LifeError('DIGEST_MISMATCH', '再計算の結果が記録と一致しません');
     return s;
   }

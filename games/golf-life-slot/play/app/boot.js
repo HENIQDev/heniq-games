@@ -16,11 +16,11 @@ import { errorBox, heading, loading } from '../ui/components.js';
 
 const LABELS = { title: 'タイトル', name: '名前入力', mode: 'モード選択', main: 'メイン画面', draw: '抽選・ショット結果', growth: '成長・能力・順位', fork: '分かれ道', protest: 'プロ挑戦', tournament: '大会結果', rare: 'レア演出', 'card-pro': '結果カード（プロ）', 'card-am': '結果カード（アマ）', collection: '称号コレクション', ranking: 'ランキング', myrank: 'この人生の順位', register: '登録の確認', month: '月が替わったとき', epilogue: 'エピローグ', settings: '設定', help: 'ヘルプ', odds: '確率のしくみ', dev: '開発者メニュー' };
 
-export async function boot({ root = document.getElementById('app'), useHistory = true, newSeed } = {}) {
+export async function boot({ root = document.getElementById('app'), useHistory = true, newSeed, engine } = {}) {
   installSprite();
   const shell = buildShell(root);
   shell.screens.append(h('div', { class: 'screen' }, h('div', { class: 'screen-body' }, loading('はじめています'))));
-  const state = new AppState({ store: createStore(), loadCalibration: () => loadCalibration(), ...(newSeed ? { newSeed } : {}) });
+  const state = new AppState({ store: createStore(), loadCalibration: () => loadCalibration(), ...(newSeed ? { newSeed } : {}), ...(engine ? { engine } : {}) });
   const { calError } = await state.init();
   applyMotion(state.settings.reduceMotion);
   shell.screens.replaceChildren();

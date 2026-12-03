@@ -1,0 +1,59 @@
+/* 演出（fx.js）。色・書体は共通トークン。動きは .fx-still（動きを弱める）で止める。点滅は 1 秒に 3 回以下。 */
+.fx-cnt { position: absolute; z-index: 2; display: flex; align-items: center; pointer-events: none; font-variant-numeric: tabular-nums; }
+.fx-landed { animation: fx-land .45s ease-out; }
+@keyframes fx-land { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.fx-halo { position: absolute; z-index: 1; border-radius: 999px; pointer-events: none; }
+.fx-h-m { box-shadow: 0 0 0 2px var(--azure), 0 0 12px 2px rgba(43, 108, 196, .45); }
+.fx-h-l { box-shadow: 0 0 0 2px var(--brass), 0 0 16px 4px rgba(242, 193, 78, .85); animation: fx-glow 1.5s ease-in-out 2; }
+.fx-h-x { box-shadow: 0 0 0 2px #b388ff, 0 0 20px 5px rgba(179, 136, 255, .8); animation: fx-glow 1.5s ease-in-out 2, fx-hue 3s linear 1; }
+@keyframes fx-glow { 50% { filter: brightness(1.3); } }
+@keyframes fx-hue { to { filter: hue-rotate(360deg); } }
+.fx-halo.fx-still, [data-motion=reduce] .fx-halo, [data-motion=reduce] .fx-landed { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion=full]) .fx-landed, :root:not([data-motion=full]) .fx-halo, :root:not([data-motion=full]) .fx-rays, :root:not([data-motion=full]) .fx-pop, :root:not([data-motion=full]) .fx-strip { animation: none; } }
+
+/* ランク発表 */
+.fx-rv { position: absolute; inset: 0; z-index: 15; overflow: hidden; display: flex; flex-direction: column; background: radial-gradient(circle at 50% 40%, var(--navy-2), var(--navy-3) 70%); color: #fff; opacity: 1; transition: opacity .22s ease; cursor: pointer; }
+.fx-rv.fx-out { opacity: 0; pointer-events: none; }
+.fx-stage { position: relative; flex: 1; display: grid; place-items: center; overflow: hidden; }
+.fx-foot { padding: var(--sp-3) var(--gutter) calc(var(--sp-4) + env(safe-area-inset-bottom)); display: flex; justify-content: center; }
+.fx-skip { min-width: 160px; background: transparent; color: #fff; border-color: rgba(255, 255, 255, .7); box-shadow: none; }
+.fx-rank { position: relative; z-index: 2; text-align: center; }
+.fx-rank small { display: block; font: 600 13px var(--sans); letter-spacing: .3em; color: #cdd8e6; }
+.fx-big { display: block; font: 700 128px/1.05 var(--serif); }
+.fx-stars { display: block; font-size: 28px; letter-spacing: .2em; }
+.fx-nm { margin-top: 6px; font: 700 22px var(--serif); }
+.fx-pop { animation: fx-pop .6s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes fx-pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.rk-D .fx-big, .rk-D .fx-stars { color: #cdd8e6; }
+.rk-C .fx-big, .rk-C .fx-stars { color: #e8edf3; text-shadow: 0 0 18px rgba(207, 216, 227, .7); }
+.rk-B .fx-big, .rk-B .fx-stars { color: #9ccfff; text-shadow: 0 0 26px #2B6CC4, 0 0 8px #2B6CC4; }
+.rk-A .fx-big, .rk-A .fx-stars { color: #F7D77E; text-shadow: 0 0 26px #F2C14E, 0 0 6px #C79A2A; }
+.rk-S .fx-big, .rk-S .fx-stars { color: #FFE9A8; text-shadow: 0 0 22px #ff6b6b, 0 0 30px #4cc9f0, 0 0 10px #F2C14E; animation: fx-pop .6s cubic-bezier(.2, 1.6, .4, 1) both, fx-hue 4s linear 1s 2; }
+.fx-ring { position: absolute; z-index: 1; width: 260px; height: 260px; border-radius: 50%; border: 3px solid rgba(207, 216, 227, .7); animation: fx-ringp 1.2s ease-out both; }
+@keyframes fx-ringp { from { transform: scale(.5); opacity: 0; } to { transform: scale(1.1); opacity: .9; } }
+.fx-glow { position: absolute; inset: 0; z-index: 1; background: radial-gradient(circle at 50% 45%, rgba(43, 108, 196, .6), transparent 60%); animation: fx-fade .6s both; }
+@keyframes fx-fade { from { opacity: 0; } to { opacity: 1; } }
+.fx-rays { position: absolute; left: 50%; top: 50%; width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax; z-index: 1; background: repeating-conic-gradient(from 0deg, rgba(255, 226, 140, 0) 0 8deg, rgba(255, 226, 140, .35) 8deg 12deg); animation: fx-spin 16s linear infinite, fx-fade .6s both; }
+@keyframes fx-spin { to { transform: rotate(360deg); } }
+.fx-rainbow .fx-rays { background: repeating-conic-gradient(from 0deg, rgba(255, 107, 107, .3) 0 8deg, rgba(255, 209, 102, .3) 8deg 16deg, rgba(76, 201, 240, .3) 16deg 24deg, rgba(179, 136, 255, .3) 24deg 32deg); }
+.fx-flash { position: absolute; inset: 0; z-index: 4; background: #fff; opacity: 0; pointer-events: none; animation: fx-flash .6s ease-out; }
+@keyframes fx-flash { 0% { opacity: .85; } 100% { opacity: 0; } }
+.fx-vig { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: radial-gradient(circle, transparent 40%, rgba(0, 0, 0, .65)); animation: fx-vig .7s ease-in-out 2; }
+@keyframes fx-vig { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+.fx-spark { position: absolute; z-index: 4; width: 6px; height: 6px; border-radius: 50%; background: #FFE28C; box-shadow: 0 0 10px 3px #F2C14E; animation: fx-sp 1s ease-out forwards; }
+@keyframes fx-sp { from { transform: scale(0); } 40% { transform: scale(1.2); } to { transform: scale(0); opacity: 0; } }
+.fx-conf { position: absolute; top: -12px; width: 8px; height: 14px; z-index: 5; animation: fx-fall linear forwards; }
+@keyframes fx-fall { to { transform: translateY(110vh) rotate(540deg); opacity: .6; } }
+/* S のリール */
+.fx-ltxt { position: absolute; top: 18px; left: 0; right: 0; text-align: center; color: #FFE28C; font: 700 18px var(--serif); letter-spacing: .25em; }
+.fx-reels { display: flex; gap: 10px; z-index: 2; }
+.fx-reel { width: 88px; height: 124px; background: #fff; border: 4px solid var(--brass); border-radius: 12px; overflow: hidden; position: relative; box-shadow: inset 0 0 18px rgba(0, 0, 0, .35); }
+.fx-strip { animation: fx-reel .5s linear infinite; }
+.fx-reel span { display: grid; place-items: center; height: 116px; font: 700 72px var(--serif); color: var(--navy); }
+@keyframes fx-reel { to { transform: translateY(-580px); } }
+.fx-reel.fx-stop { box-shadow: 0 0 22px 6px rgba(242, 193, 78, .9), inset 0 0 18px rgba(0, 0, 0, .2); }
+.fx-reel.fx-stop span { height: 116px; }
+/* 動きを弱める：回転・点滅・紙吹雪を止め、静止した光だけ */
+.fx-still .fx-rays, .fx-still .fx-pop, .fx-still .fx-ring, .fx-still .fx-glow { animation: none; }
+[data-motion=reduce] .fx-rays, [data-motion=reduce] .fx-pop, [data-motion=reduce] .fx-ring, [data-motion=reduce] .fx-glow, [data-motion=reduce] .rk-S .fx-big, [data-motion=reduce] .fx-strip { animation: none; }
+[data-motion=reduce] .fx-rv { transition: none; }

@@ -15,7 +15,7 @@ import { livesOf } from '../data/local_board.js';
 
 export function lifeScreens(ctx) {
   // 履歴の人生を、エンジンで再計算して表示用に使う（端末内だけ。保存形式は増やさない）
-  ctx._lives = (hist) => { const c = ctx.state.calibration; return livesOf(hist, c.cal, c.hash); };
+  ctx._lives = (hist, engine = null) => { const c = ctx.state.calibration; return livesOf(hist, c.cal, c.hash, engine); };   // engine を渡すと、その版の人生だけ
   return {
     [S.MAIN]: mainScreen(ctx), [S.DRAW]: drawScreen(ctx), [S.GROWTH]: growthScreen(ctx), [S.FORK]: forkScreen(ctx), [S.PROTEST]: protestScreen(ctx),
     [S.TOURNAMENT]: tournamentScreen(ctx), [S.EPILOGUE]: epilogueScreen(ctx),

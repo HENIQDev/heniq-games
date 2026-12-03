@@ -1,6 +1,7 @@
 // この端末の記録だけで作る順位表（サーバー未接続のあいだの表示）。保存してある人生（seed と選んだ分かれ道）をエンジンで再計算して、評価式（ranking_score）で並べる。
 // 保存形式は増やさない（履歴の seed・forced から毎回求める）。オンラインの順位ではない。
 import { LifeSession } from './life_session.js';
+import { engineOf } from './engines.js';
 import { KEYS, SCORES, cmpKey } from './ranking_score.js';
 
 const JST = 9 * 3600 * 1000;
@@ -21,8 +22,10 @@ export function daysToNextMonth(ms = Date.now()) {
   return Math.max(1, Math.ceil((next - ms) / 86400000));
 }
 
-export function livesOf(history, cal, calHash) {
-  return history.map((h) => ({ h, r: new LifeSession({ seed: h.seed, forced: h.forced, cal, calHash }).view.result }));
+// 履歴の人生を、それぞれの記録の版（無ければ v2）のエンジンで再計算する。engine を渡すと、その版の人生だけ（版をまたいで混ぜない）
+export function livesOf(history, cal, calHash, engine = null) {
+  return history.filter((h) => !engine || engineOf(h) === engine)
+    .map((h) => ({ h, r: new LifeSession({ seed: h.seed, forced: h.forced, cal, calHash, engine: engineOf(h) }).view.result }));
 }
 
 export const DEPTS = ['general', 'pro', 'amateur'];

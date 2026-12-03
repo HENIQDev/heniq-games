@@ -2,7 +2,7 @@
 import { h, icon } from '../ui/dom.js';
 import { button, errorBox } from '../ui/components.js';
 import { ABILITIES } from '../data/display.js';
-import { AXES, FORKS, FORK_NOTE, FORK_SUB, TILT_NONE } from '../data/forks.js';
+import { AXES, FORKS, FORK_NOTE, FORK_NOTE_V3, FORK_SUB, TILT_NONE, forkDef } from '../data/forks.js';
 import { S } from '../app/screens.js';
 import { lifeHeader } from './parts.js';
 import { noLifeScreen } from './main_screen.js';
@@ -15,7 +15,7 @@ function forkCard(key, idx, opt, selected, onSelect, tab) {
     const seg = h('div', { class: 'seg ' + a.cls, role: 'img', 'aria-label': a.name + ' ' + v + ' / 5' }, [0, 1, 2, 3, 4].map((j) => h('i', { class: j < v ? 'on' : '' })));
     meters.append(h('div', { class: 'mt' }, h('span', { class: 'lbl' }, icon(a.icon), a.name), seg, h('span', { class: 'vv', text: v + ' / 5' })));
   });
-  const tags = h('div', { class: 'tags' }, h('span', { class: 'lb', text: '伸びやすい能力' }),
+  const tags = h('div', { class: 'tags' }, opt.style ? [h('span', { class: 'lb', text: '型' }), h('span', { class: 'tag style', text: opt.style })] : null, h('span', { class: 'lb', text: '伸びやすい能力' }),
     opt.tilt ? opt.tilt.map((t) => h('span', { class: 'tag', text: ABILITIES[t].name })) : h('span', { class: 'tag', text: TILT_NONE }));
   const card = h('div', { class: 'fork' + (selected ? ' is-sel' : ''), role: 'radio', tabindex: tab ? '0' : '-1', 'aria-checked': selected ? 'true' : 'false', 'aria-label': letter + '：' + opt.label },
     h('div', { class: 'fork-h' }, h('span', { class: 'lt', text: letter }), h('h4', { text: opt.label }), h('span', { class: 'sel' }, icon('ck'), '選択中')),
@@ -31,7 +31,7 @@ export function forkScreen(ctx) {
       const life = state.life;
       const key = params && params.key;
       if (!life || !FORKS[key]) return noLifeScreen(ctx, '分かれ道');
-      const def = FORKS[key];
+      const def = forkDef(key, life.engineId);
       let sel = null, busy = false;
       const cards = h('div', { class: 'stack', role: 'radiogroup', 'aria-label': def.question });
       const steps = h('div', { class: 'steps' });
@@ -42,6 +42,7 @@ export function forkScreen(ctx) {
         onClick: async () => {
           if (busy || sel === null) return;
           busy = true;
+          if (ctx.sound) ctx.sound.play('confirm');
           try {
             state.choose(key, sel);                   // 拒否されると例外（状態は元のまま）
           } catch (e) {
@@ -53,7 +54,7 @@ export function forkScreen(ctx) {
         },
       });
       const render = () => {
-        cards.replaceChildren(...def.options.map((o, i) => forkCard(key, i, o, sel === i, (k) => { sel = k; render(); }, sel === i || (sel === null && i === 0))));
+        cards.replaceChildren(...def.options.map((o, i) => forkCard(key, i, o, sel === i, (k) => { sel = k; if (ctx.sound) ctx.sound.play('tap'); render(); }, sel === i || (sel === null && i === 0))));
         steps.replaceChildren(h('b', { class: sel === null ? 'on' : '', text: '① 道を選ぶ' }), '→', h('b', { class: sel === null ? '' : 'on', text: '② 確認する' }));
         foot.replaceChildren(confirmBtn());
       };
@@ -70,7 +71,7 @@ export function forkScreen(ctx) {
         }
       });
       const body = h('div', { class: 'screen-body' }, lifeHeader(life), h('div', { class: 'hl' }, h('h3', { class: 'fork-q', text: def.question }), h('p', { class: 'hsub', text: FORK_SUB })),
-        cards, h('p', { class: 'memo', text: FORK_NOTE }), steps, err);
+        cards, h('p', { class: 'memo', text: life.engineId === 'v3' ? FORK_NOTE_V3 : FORK_NOTE }), steps, err);
       return { el: h('section', { 'aria-label': '分かれ道' }, body, foot) };
     },
   };

@@ -3,10 +3,12 @@
 import { LifeSession, LifeError } from '../data/life_session.js';
 import { newPracticeSeed } from '../data/seed.js';
 import * as progress from '../data/progress.js';
+import { CURRENT_ENGINE } from '../data/engines.js';
 
 export class AppState {
   // store：createStore() の結果。loadCalibration：校正表を返す非同期関数。today：'YYYY-MM-DD' を返す関数。newSeed：練習シードを作る関数
-  constructor({ store, loadCalibration, today = localDay, newSeed = newPracticeSeed }) {
+  constructor({ store, loadCalibration, today = localDay, newSeed = newPracticeSeed, engine = CURRENT_ENGINE }) {
+    this._engine = engine;                     // 新しい人生の版（既定は現行の v3。テストなどで v2 を指定できる）
     this._store = store; this._loadCal = loadCalibration; this._today = today; this._newSeed = newSeed;
     this._session = null; this._cal = null; this._calHash = null;
     this._temp = new Map();
@@ -54,13 +56,13 @@ export class AppState {
     const s = this._session;
     if (!s) return null;
     // 読み取り専用のスナップショット。engine（エンジン内部の記録）は含めない
-    return Object.freeze({ seed: s.seed, mode: s.mode, forced: { ...s.forced }, pos: s.pos, finished: s.finished, view: s.view, current: s.current, result: s.result });
+    return Object.freeze({ engineId: s.engineId, seed: s.seed, mode: s.mode, forced: { ...s.forced }, pos: s.pos, finished: s.finished, view: s.view, current: s.current, result: s.result });
   }
 
   startLife({ mode = 'practice' } = {}) {
     if (this._cal === null) throw new LifeError('NO_CAL', '校正表が読み込めていません');
     if (mode !== 'practice') throw new LifeError('UNSUPPORTED_MODE', 'このモードは P6 以降（サーバー発行のシードが必要）');
-    this._session = new LifeSession({ seed: this._newSeed(), mode, cal: this._cal, calHash: this._calHash });
+    this._session = new LifeSession({ seed: this._newSeed(), mode, cal: this._cal, calHash: this._calHash, engine: this._engine });
     this._temp.clear();
     this._save((d) => progress.beginRun(d, this._session));
     this._emit('life');
