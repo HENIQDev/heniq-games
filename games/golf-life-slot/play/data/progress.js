@@ -12,11 +12,11 @@ export function finishRun(draft, session, day) {
   const hadTitle = Object.prototype.hasOwnProperty.call(draft.collection, r.title);
   if (hadTitle) draft.collection[r.title].count += 1;
   else draft.collection[r.title] = { firstDay: day, count: 1 };
-  const v3 = session.engineId === 'v3';          // 自己ベストは版ごと（v2 と v3 の点を比べない）。別の版の記録は、その版の最初の人生で置き換わる
-  const newBest = draft.best === null || (draft.best.engine === 'v3') !== v3 || r.fame > draft.best.fame;
-  if (newBest) draft.best = { fame: r.fame, title: r.title, seed: r.seed, ...(v3 ? { engine: 'v3' } : {}) };
+  const eng = session.engineId;                  // 自己ベストは版ごと（版をまたいで点を比べない）。別の版の記録は、その版の最初の人生で置き換わる
+  const newBest = draft.best === null || (draft.best.engine || 'v2') !== eng || r.fame > draft.best.fame;
+  if (newBest) draft.best = { fame: r.fame, title: r.title, seed: r.seed, ...(eng !== 'v2' ? { engine: eng } : {}) };
   draft.cardCount += 1;
-  draft.history.unshift({ seed: r.seed, forced: { ...session.forced }, title: r.title, fame: r.fame, grade: r.grade, pro: r.pro, day, mode: session.mode, ...(session.engineId === 'v3' ? { engine: 'v3' } : {}) });   // v3 の人生だけ版を記録（記録の無いものは v2）
+  draft.history.unshift({ seed: r.seed, forced: { ...session.forced }, title: r.title, fame: r.fame, grade: r.grade, pro: r.pro, day, mode: session.mode, ...(session.engineId !== 'v2' ? { engine: session.engineId } : {}) });   // v3 以降の人生だけ版を記録（記録の無いものは v2）
   if (draft.history.length > HISTORY_MAX) draft.history.length = HISTORY_MAX;
   draft.run = null;
   return { newTitle: !hadTitle, newBest, cardNo: draft.cardCount };

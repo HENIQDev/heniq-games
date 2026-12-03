@@ -61,8 +61,8 @@ export function ageAt(view, pos) {
 
 // 所属の表示（プレイヤーが選んだ分かれ道だけから。選んでいない分かれ道は出さない）
 export const AFFILIATION = Object.freeze({
-  A: ['ジュニア育成クラブ', '地元の練習場'], B: ['中学ゴルフ部', '個人で遠征'], C: ['強豪校ゴルフ部', '一般校ゴルフ部'],
-  D: ['大学ゴルフ部', '研修生'], E: ['国内ツアー', '海外ツアー'],
+  A: ['ジュニア育成クラブ', '地元の練習場', '自主練中心'], B: ['中学ゴルフ部', '個人で遠征', '基礎固め'], C: ['強豪校ゴルフ部', '一般校ゴルフ部', '個人コーチの下'],
+  D: ['大学ゴルフ部', '研修生', '大学ゴルフ部（アマの頂点）'], E: ['国内ツアー', '海外ツアー'],
 });
 export function affiliation(forced) {
   for (const k of ['E', 'D', 'C', 'B', 'A']) if (k in forced) return AFFILIATION[k][forced[k]];

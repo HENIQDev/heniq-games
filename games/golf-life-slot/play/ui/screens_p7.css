@@ -34,3 +34,13 @@ a.tee.mail { text-decoration: none; }
 .choice3 button { text-align: center; min-height: 48px; border: 0; border-radius: var(--r-chip); background: transparent; color: var(--navy); font: 700 14px var(--sans); cursor: pointer; }
 .choice3 button.on { background: var(--navy); color: var(--paper); }
 .tee.danger { border-color: var(--coral); color: var(--coral); margin-top: 8px; }
+
+/* 分かれ道（エンジン v4）：型・特徴・メリット・デメリット・向いている人 */
+.sit { font-size: 13px; font-weight: 700; color: var(--navy); background: var(--sheet); border: 1px dashed var(--brass-dd, var(--brass)); border-radius: var(--r-card); padding: 6px 12px; margin: 0; }
+.fork4 .f4-feat { margin: 4px 0 0; font-size: 14px; font-weight: 700; line-height: 1.6; }
+.fork4 .tag.style { background: var(--navy); color: var(--paper); }
+.fork4 dl.f4 { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 8px 0 0; font-size: 13px; line-height: 1.55; }
+.fork4 dl.f4 dt { font-weight: 700; font-size: 12px; color: var(--slate); white-space: nowrap; padding-top: 1px; }
+.fork4 dl.f4 dt.g { color: var(--pine); }
+.fork4 dl.f4 dt.r { color: var(--coral); }
+.fork4 dl.f4 dd { margin: 0; }

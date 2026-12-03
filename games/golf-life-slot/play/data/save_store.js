@@ -3,6 +3,7 @@
 // 破損（JSON 不正・検査値の不一致・内容の不正）は、壊れた原文を別キーに 1 つだけ退避して、初期状態で始める（復旧方針）。
 // 保存が使えない（プライベートブラウズ・容量超過など）ときも遊べる：メモリだけで動き、persistent=false を返す。
 import { fnv1a } from './hash.js';
+import { ENGINE_IDS, forkCount } from './engines.js';
 
 export const SAVE_KEY = 'heniq.golf-life-slot.save';
 export const BAD_KEY = SAVE_KEY + '.bad';
@@ -18,7 +19,7 @@ const isInt = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
 const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
 const isStr = (x, max) => typeof x === 'string' && x.length > 0 && x.length <= max;
 const isDay = (x) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
-const isForced = (f) => f && typeof f === 'object' && !Array.isArray(f) && Object.keys(f).every((k) => 'ABCDEF'.includes(k) && k.length === 1 && (f[k] === 0 || f[k] === 1));
+const isForced = (f, engine = 'v2') => f && typeof f === 'object' && !Array.isArray(f) && Object.keys(f).every((k) => 'ABCDEF'.includes(k) && k.length === 1 && Number.isInteger(f[k]) && f[k] >= 0 && f[k] < forkCount(engine, k));
 
 function bad(msg) { const e = new Error(msg); e.code = 'INVALID'; throw e; }
 
@@ -30,8 +31,8 @@ export function validate(d) {
   const out = { settings: { volume: s.volume, reduceMotion: s.reduceMotion }, best: null, collection: {}, cardCount: 0, run: null, history: [] };
   if (d.best !== null) {
     const b = d.best;
-    if (!b || !isNum(b.fame) || !isStr(b.title, 40) || !isInt(b.seed, 0, Number.MAX_SAFE_INTEGER) || !(b.engine === undefined || ['v2', 'v3'].includes(b.engine))) bad('best');
-    out.best = { fame: b.fame, title: b.title, seed: b.seed, ...(b.engine === 'v3' ? { engine: 'v3' } : {}) };
+    if (!b || !isNum(b.fame) || !isStr(b.title, 40) || !isInt(b.seed, 0, Number.MAX_SAFE_INTEGER) || !(b.engine === undefined || ENGINE_IDS.includes(b.engine))) bad('best');
+    out.best = { fame: b.fame, title: b.title, seed: b.seed, ...(b.engine && b.engine !== 'v2' ? { engine: b.engine } : {}) };
   }
   if (!d.collection || typeof d.collection !== 'object' || Array.isArray(d.collection)) bad('collection');
   const keys = Object.keys(d.collection);
@@ -45,15 +46,15 @@ export function validate(d) {
   out.cardCount = d.cardCount;
   if (d.run !== null) {
     const r = d.run;
-    if (!r || !['v2', 'v3'].includes(r.engine) || !isInt(r.seed, 0, Number.MAX_SAFE_INTEGER) || !isForced(r.forced) || !isInt(r.pos, 0, 1000) || !MODES.includes(r.mode)
+    if (!r || !ENGINE_IDS.includes(r.engine) || !isInt(r.seed, 0, Number.MAX_SAFE_INTEGER) || !isForced(r.forced, r.engine) || !isInt(r.pos, 0, 1000) || !MODES.includes(r.mode)
       || !(r.calHash === null || isStr(r.calHash, 80)) || !isStr(r.digest, 16)) bad('run');
     out.run = { engine: r.engine, seed: r.seed, forced: { ...r.forced }, pos: r.pos, mode: r.mode, calHash: r.calHash, digest: r.digest };
   }
   if (!Array.isArray(d.history) || d.history.length > HISTORY_MAX) bad('history');
   for (const h of d.history) {
-    if (!h || !isInt(h.seed, 0, Number.MAX_SAFE_INTEGER) || !isForced(h.forced) || !isStr(h.title, 40) || !isNum(h.fame) || !isStr(h.grade, 2)
-      || typeof h.pro !== 'boolean' || !isDay(h.day) || !MODES.includes(h.mode) || !(h.engine === undefined || ['v2', 'v3'].includes(h.engine))) bad('history item');
-    out.history.push({ seed: h.seed, forced: { ...h.forced }, title: h.title, fame: h.fame, grade: h.grade, pro: h.pro, day: h.day, mode: h.mode, ...(h.engine === 'v3' ? { engine: 'v3' } : {}) });   // v3 の人生だけ版を記録（記録の無いものは v2）
+    if (!h || !isInt(h.seed, 0, Number.MAX_SAFE_INTEGER) || !(h.engine === undefined || ENGINE_IDS.includes(h.engine)) || !isForced(h.forced, h.engine || 'v2') || !isStr(h.title, 40) || !isNum(h.fame) || !isStr(h.grade, 2)
+      || typeof h.pro !== 'boolean' || !isDay(h.day) || !MODES.includes(h.mode)) bad('history item');
+    out.history.push({ seed: h.seed, forced: { ...h.forced }, title: h.title, fame: h.fame, grade: h.grade, pro: h.pro, day: h.day, mode: h.mode, ...(h.engine && h.engine !== 'v2' ? { engine: h.engine } : {}) });   // v3 以降の人生だけ版を記録（記録の無いものは v2）
   }
   return out;
 }

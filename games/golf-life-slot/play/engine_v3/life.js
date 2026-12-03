@@ -4,20 +4,25 @@ import * as DM from '../engine_v2/detmath.js';
 // 同じ（シード・分かれ道の指定・較正表）なら、同じ人生になる（試算コード analysis/reference/sim_v3_reference.py と同値）。
 //   simulateLife(seed, forced, cal) → 人生の結果（L）。forced＝{A..F: 0|1} で分かれ道を指定（無ければ乱数で決まる）。
 //   結果の項目名は試算コードと同じ（snake_case）。UI が使う「人生の記録」は L.log（年・回転・大会・受験・シーズン）。
-import { AB, W_P, TIER_W, TIER_BETA, TIER_RNG, SETTING_P, SETTING_X, PRM, OFF, NU, CSTR, FORK, FORK_KEYS, SPREAD_SHAPE, PRO_BLOCKS, AMATEUR_BLOCKS, STAGE_WEIGHT, RESULT_POINTS, RESULT_EXP } from './params.js';
 import { randomArray } from '../engine_v2/rng.js';
 import { phi, gauss, pyRound, bisectLeft, sum } from '../engine_v2/mathx.js';
 import { fame, title, gradeOf } from './title.js';
 
-export function Pof(sk) { let s = 0; for (let i = 0; i < 6; i++) s += W_P[i] * sk[i]; return s; }
-
 const JUNIOR_AGES = [8, 10, 11, 12];       // 表示用の年齢ラベル（抽選には使わない）
 
-export function simulateLife(seed, forced = {}, cal = {}) {
+// 係数（params）を渡して、エンジンを作る。v3 と v4 は同じ規則で、係数と分かれ道の表だけが違う（v3 の結果は、この形に直しても 1 ビットも変わらない：analysis/balance/v3_snapshot.mjs で確認）。
+export function makeEngine(P) {
+const { AB, W_P, TIER_W, TIER_BETA, TIER_RNG, SETTING_P, SETTING_X, PRM, OFF, NU, CSTR, FORK, FORK_KEYS, SPREAD_SHAPE, PRO_BLOCKS, AMATEUR_BLOCKS, STAGE_WEIGHT, RESULT_POINTS, RESULT_EXP } = P;
+const FORK_N = P.FORK_N || {};                  // 分かれ道ごとの選択肢の数（既定 2）
+const nOpt = (k) => FORK_N[k] || 2;
+const BAL_MID = P.BAL_MID === undefined ? 0.7 : P.BAL_MID, BAL_HALF = P.BAL_HALF || 0.35, BAL_MIN = P.BAL_MIN === undefined ? -1 : P.BAL_MIN;
+function Pof(sk) { let s = 0; for (let i = 0; i < 6; i++) s += W_P[i] * sk[i]; return s; }
+
+function simulateLife(seed, forced = {}, cal = {}) {
   forced = forced || {};
   cal = cal || {};
   for (const k of FORK_KEYS) {
-    if (k in forced && forced[k] !== 0 && forced[k] !== 1) throw new RangeError('forced.' + k + ' は 0 か 1：' + forced[k]);
+    if (k in forced && !(Number.isInteger(forced[k]) && forced[k] >= 0 && forced[k] < nOpt(k))) throw new RangeError('forced.' + k + ' は 0〜' + (nOpt(k) - 1) + '：' + forced[k]);
   }
   if (!Number.isSafeInteger(seed) || seed < 0) throw new RangeError('seed は 0 以上の安全な整数：' + seed);
   const U = randomArray(seed, NU);
@@ -35,14 +40,18 @@ export function simulateLife(seed, forced = {}, cal = {}) {
   fav.push((fav[0] + 1 + Math.trunc(U[9] * 5)) % 6);
   const rest = [0, 1, 2, 3, 4, 5].filter((i) => !fav.includes(i));
   const weak = rest[Math.trunc(U[10] * 4)];
+  const skMean0 = sum(sk) / 6;
+  const balN = Math.max(BAL_MIN, Math.min(1, ((Math.max(...sk) - Math.min(...sk)) / Math.max(1, skMean0) - BAL_MID) / BAL_HALF));   // 最初の能力のばらつき（−1：均整〜＋1：偏り大）
   const pick = {};
-  FORK_KEYS.forEach((k, j) => { pick[k] = (k in forced) ? forced[k] : Math.trunc(U[12 + j] * 2); });
+  FORK_KEYS.forEach((k, j) => { pick[k] = (k in forced) ? forced[k] : Math.trunc(U[12 + j] * nOpt(k)); });
   L.fork = pick;
   const [A, B, C, D, E, F] = FORK_KEYS.map((k) => FORK[k][pick[k]]);
 
   let spinI = 0, zone = 0, slump = 0, inj = 0;
   let env = 0.0, exp = 0.0, coach = 0.0, injm = 1.0, burnP = 0.0, vec = [0, 0, 0, 0, 0, 0], zmul = 1.0;
-  let sprSum = 0.0, tpSum = 0.0, reb = 0;                 // 分かれ道の型（ばらつき・時間軸）の合計／挽回の残り
+  let sprSum = 0.0, tpSum = 0.0, reb = 0;
+  let tsSum = 0.0, abSum = 0.0, fmSum = 0.0, favSum = 0.0, wkSum = 0.0, lateSum = 0.0, amB = 1.0, balSum = 0.0, slm = 1.0;   // v4 の分かれ道：才能との相性・同い年の位置との相性・調子との相性・得意／苦手の強調・アマの実績
+  const ext = (o) => { tsSum += o.ts || 0; abSum += o.ab || 0; fmSum += o.fm || 0; favSum += o.fav || 0; wkSum += o.wk || 0; lateSum += o.late || 0; balSum += o.bal || 0; if (o.slm) slm *= o.slm; };                 // 分かれ道の型（ばらつき・時間軸）の合計／挽回の残り
   const SPR_W = 0.6;
   const pctSoFar = () => {                                   // いまの能力の合計が、同い年の中のどの位置か（0〜1）
     const tab = cal.tot_sorted;
@@ -61,15 +70,22 @@ export function simulateLife(seed, forced = {}, cal = {}) {
     x += tpSum * tfrac;                                      // 成長型は後半に強く、前半は苦しい
     if (reb > 0) { x += PRM.rebound_x; reb -= 1; }          // 挽回：怪我・スランプが明けた直後の追い風
     if (ptotals.length > 0) { const pc = pctSoFar(); if (pc < PRM.catchup_below) x += PRM.catchup_x * (PRM.catchup_below - pc) / PRM.catchup_below; }   // 同い年の下位への小さな追い風
+    if (tsSum) x += tsSum * ((setting - 2) / 3);                                 // 才能との相性（才能が高いほど、＋の人は伸び、−の人は伸びにくい）
+    if (abSum && ptotals.length > 0) x += abSum * (pctSoFar() - 0.5) * 2;       // 同い年の位置との相性（上位ほど、＋の人は伸びる）
+    if (balSum) x += balSum * balN;                                              // 能力のばらつきとの相性（偏りが大きい人ほど伸びる：弱点を重点的に補強）
+    if (lateSum && decay !== null) x += lateSum;                                  // 後半（加齢の時期）に効く追い風：長く現役を続けられる
+    if (fmSum) x += fmSum * ((slump > 0 ? 1 : 0) - (zone > 0 ? 1 : 0));          // 調子との相性（スランプ中に強い／絶好調に強い）
     if (zone > 0) { x += 0.8; zone -= 1; }
     else if (piEarly && U[OFF.zone + s] < PRM.zone_p * zmul) { zone = 2; L.zone += 1; }
     if (slump > 0) { x -= 0.7; slump -= 1; }
-    else if (U[OFF.slump + s] < Math.max(0.01, PRM.slump_base - sk[5] / 1800) && zone === 0) { slump = 2; L.slump += 1; }
+    else if (U[OFF.slump + s] < Math.max(0.01, PRM.slump_base - sk[5] / 1800) * slm && zone === 0) { slump = 2; L.slump += 1; }
     if (burnP !== 0 && U[OFF.burn + s] < burnP && slump === 0) { slump = 2; L.slump += 1; sk[5] = Math.max(0, sk[5] - 3); }
     let injflag = inj > 0;
     if (inj === 0 && spinI >= 4 && U[OFF.inj + s] < PRM.inj_p * injm) { inj = 2; L.inj += 1; injflag = true; }
     for (let i = 0; i < 6; i++) {
       let xi = x + (fav.includes(i) ? 0.3 : 0) - (i === weak ? 0.3 : 0) + vec[i];
+      if (favSum && fav.includes(i)) xi += favSum;                                // 得意を伸ばす（＋）／ならす（−）
+      if (wkSum && i === weak) xi += wkSum;                                       // 苦手を補う（＋）
       if (injflag && (i === 0 || i === 1)) xi -= 0.5;
       const wts = [];
       const sp = SPR_W * sprSum;
@@ -126,15 +142,15 @@ export function simulateLife(seed, forced = {}, cal = {}) {
 
   let roundsTotal = 0;
   // ----- ジュニア・中学・高校 -----
-  env = A.x; burnP = A.burn || 0.0; injm = A.inj; vec = A.vec.slice(); sprSum = A.spr || 0; tpSum = A.tp || 0;
+  env = A.x; burnP = A.burn || 0.0; injm = A.inj; vec = A.vec.slice(); sprSum = A.spr || 0; tpSum = A.tp || 0; ext(A);
   for (let k = 0; k < 4; k++) doSpin(0.0, true, null, 0, JUNIOR_AGES[k]);
   roundsTotal += stageEvent('ジュニア全国', 2, 0.0, 1.0, 0)[1];
-  env = B.x; exp += (B.exp || 0.0); injm = B.inj; burnP = 0.0; vec = A.vec.map((a, i) => 0.5 * a + B.vec[i]); sprSum += (B.spr || 0);
+  env = B.x; exp += (B.exp || 0.0); injm = B.inj; burnP = 0.0; vec = A.vec.map((a, i) => 0.5 * a + B.vec[i]); sprSum += (B.spr || 0); ext(B);
   for (let k = 0; k < 3; k++) doSpin(0.08, true, null, 0, 13 + k);
   roundsTotal += stageEvent('中学選手権', 2, 0.0, 1.0, 1)[1];
   const pReg = C.skillreg ? Math.max(0.05, Math.min(0.98, 0.15 + 0.9 * pctSoFar())) : Math.min(1.0, C.reg_base + C.reg_slope * setting);   // 強豪校のレギュラーは、才能の運ではなく実力で決まる
   const regFlag = U[OFF.misc + 3] < pReg;
-  env = C.x + (regFlag ? 0.0 : C.nonreg_x); injm = C.inj;
+  env = C.x + (regFlag ? 0.0 : C.nonreg_x); injm = C.inj; ext(C);
   vec = [0, 1, 2, 3, 4, 5].map((i) => C.vec[i] + 0.5 * (0.5 * A.vec[i] + B.vec[i])); zmul = C.zone_mult;
   for (let k = 0; k < 3; k++) doSpin(0.15, true, null, 0, 16 + k);
   exp = Math.min(0.15, exp + C.exp_y * 3);
@@ -146,7 +162,7 @@ export function simulateLife(seed, forced = {}, cal = {}) {
   // ----- 進路（D）：プロテスト -----
   let pro = false, pro_age = null, attempts = 0;
   const route = D.route;
-  const applyThr = PRM.apply_q;
+  const applyThr = D.applyQ === undefined ? PRM.apply_q : D.applyQ;
   let appliedFlag = false;
   const pctNow = () => {
     const tab = cal.tot_sorted;
@@ -178,7 +194,7 @@ export function simulateLife(seed, forced = {}, cal = {}) {
     log.push({ type: 'test', attempt: a + 1, route, score: z, parts, pass: ok });
     return ok;
   };
-  env = D.x; sprSum += (C.spr || 0) + (D.spr || 0); tpSum += (D.tp || 0);
+  env = D.x; sprSum += (C.spr || 0) + (D.spr || 0); tpSum += (D.tp || 0); ext(D); amB = D.amB || 1.0;
   let stu_res = '—';
   const agesTry = route === 'univ' ? [22, 23, 24] : [19, 20, 21];
   let extraSp = 0;
@@ -210,9 +226,13 @@ export function simulateLife(seed, forced = {}, cal = {}) {
   L.test_overall = sum(sk);
   log.push({ type: 'career', pro, attempts, route, pro_age, applied: appliedFlag });
 
-  sprSum += (F.spr || 0);
-  if (F.change) {
-    if (U[OFF.coachf] < PRM.coach_bloom_p) { coach = PRM.coach_bloom_x; L.bloom = true; } else { coach = PRM.coach_fail_x; slump = 2; }
+  sprSum += (F.spr || 0); ext(F);
+  if (F.rest) {                                    // 休養して様子を見る：調子が悪いときは大きく回復、元気なときは少し損
+    if (slump > 0 || inj > 0) { slump = 0; inj = 0; reb = PRM.rest_reb || 3; coach = PRM.rest_bad_x || 0.10; } else { coach = PRM.rest_ok_x || -0.04; }
+    injm *= 0.6;
+  } else if (F.change) {
+    const pb = PRM.coach_bloom_p + (F.bloomSlump && slump > 0 ? F.bloomSlump : 0) + (F.bloomZone && zone > 0 ? F.bloomZone : 0);
+    if (U[OFF.coachf] < pb) { coach = PRM.coach_bloom_x; L.bloom = true; } else { coach = PRM.coach_fail_x; slump = 2; }
   } else coach = 0.03;
 
   let wins = 0, majors = 0, prize = 0.0, best_world = 99999, seasons_in_tour = 0, first_win_age = null, hio = 0;
@@ -299,9 +319,9 @@ export function simulateLife(seed, forced = {}, cal = {}) {
       const P = Pof(interp);
       const q = bisectLeft(sortedAm, P) / sortedAm.length;            // アマ集団の中での百分位
       const ai = OFF.am + k * 8;
-      if (U[ai] < PRM.club_p * DM.pow15(Math.max(0.0, (q - PRM.club_q) / (1 - PRM.club_q)))) club += 1;
-      if (a_ <= 42 && q > PRM.nat_q && U[ai + 1] < PRM.nat_p * DM.powInt((q - PRM.nat_q) / (1 - PRM.nat_q), 2)) { nat_am += 1; log.push({ type: 'amateur', age: a_, event: 'nat_am' }); }
-      if (a_ >= 35 && q > PRM.mid_q && U[ai + 2] < PRM.mid_p * DM.powInt((q - PRM.mid_q) / (1 - PRM.mid_q), 2)) { mid_am += 1; log.push({ type: 'amateur', age: a_, event: 'mid_am' }); }
+      if (U[ai] < PRM.club_p * amB * DM.pow15(Math.max(0.0, (q - PRM.club_q) / (1 - PRM.club_q)))) club += 1;
+      if (a_ <= 42 && q > PRM.nat_q && U[ai + 1] < PRM.nat_p * amB * DM.powInt((q - PRM.nat_q) / (1 - PRM.nat_q), 2)) { nat_am += 1; log.push({ type: 'amateur', age: a_, event: 'nat_am' }); }
+      if (a_ >= 35 && q > PRM.mid_q && U[ai + 2] < PRM.mid_p * amB * DM.powInt((q - PRM.mid_q) / (1 - PRM.mid_q), 2)) { mid_am += 1; log.push({ type: 'amateur', age: a_, event: 'mid_am' }); }
     }
     const ps = Pof(sk), q2 = bisectLeft(sortedAm, ps) / sortedAm.length;
     if (U[OFF.misc] < PRM.ageshoot_base * (0.4 + 2.2 * q2)) ageshoot = true;
@@ -323,4 +343,5 @@ export function simulateLife(seed, forced = {}, cal = {}) {
   return L;
 }
 
-
+return { simulateLife, Pof };
+}

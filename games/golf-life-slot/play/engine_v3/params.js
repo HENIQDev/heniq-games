@@ -54,3 +54,6 @@ export const FORK_NAME = { A: '育つ場所', B: '腕を磨く', C: '高校', D:
 
 // ★（人生評価）の境界：人口の上位 3%／13%／33%／63% が目安（シミュレーションで調整）
 export const GRADE_CUTS = [['S', 160], ['A', 70], ['B', 35], ['C', 13]];
+
+// エンジン（life.js の makeEngine）に渡す係数一式
+export const PARAMS = { AB, W_P, TIER_W, TIER_BETA, TIER_RNG, SETTING_P, SETTING_X, PRM, OFF, NU, CSTR, FORK, FORK_KEYS, SPREAD_SHAPE, PRO_BLOCKS, AMATEUR_BLOCKS, STAGE_WEIGHT, RESULT_POINTS, RESULT_EXP };

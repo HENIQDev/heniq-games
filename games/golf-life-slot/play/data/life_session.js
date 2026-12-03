@@ -2,7 +2,7 @@
 // - 同じ seed・同じ forced なら同じ人生（決定論）。分かれ道の選択は forced に足して同じ seed で再計算する。
 // - 選択のあとで、すでに進んだ部分（pos より前）が変わるなら、その選択は拒否して元に戻す（巻き戻し・取り消しはしない）。
 // - 保存は {seed, forced, pos, mode, calHash, digest} だけ。再開はエンジンの再計算で復元し、digest で一致を確かめる。
-import { ENGINES, FORK_KEYS, LEGACY_ENGINE, isEngineId } from './engines.js';
+import { ENGINES, FORK_KEYS, LEGACY_ENGINE, isEngineId, forkCount } from './engines.js';
 import { buildView } from './life_view.js';
 import { isValidSeed } from './seed.js';
 import { fnv1a } from './hash.js';
@@ -22,11 +22,11 @@ export function lifeDigest(L) {
   return fnv1a([L.seed, L.title, L.pro ? 1 : 0, L.overall, L.wins, L.majors, L.log.length, JSON.stringify(L.fork), bits].join('|'));
 }
 
-function checkForced(forced) {
+function checkForced(forced, engine) {
   const out = {};
   for (const k of Object.keys(forced || {})) {
     if (!FORK_KEYS.includes(k)) throw new LifeError('BAD_FORCED', '分かれ道の記号が不正：' + k);
-    if (forced[k] !== 0 && forced[k] !== 1) throw new LifeError('BAD_FORCED', '分かれ道の値は 0 か 1：' + k);
+    if (!Number.isInteger(forced[k]) || forced[k] < 0 || forced[k] >= forkCount(engine, k)) throw new LifeError('BAD_FORCED', '分かれ道の値が範囲外：' + k);
     out[k] = forced[k];
   }
   return out;
@@ -40,7 +40,7 @@ export class LifeSession {
     if (!MODES.includes(mode)) throw new LifeError('BAD_MODE', 'モードが不正：' + mode);
     if (!cal) throw new LifeError('NO_CAL', '校正表がありません');
     this.seed = seed; this.mode = mode; this.cal = cal; this.calHash = calHash || null;
-    this.forced = checkForced(forced);
+    this.forced = checkForced(forced, engine);
     this._run();
     if (!Number.isInteger(pos) || pos < 0 || pos > this.view.stepCount) throw new LifeError('BAD_POS', '再生位置が不正');
     this.pos = pos;
@@ -67,7 +67,7 @@ export class LifeSession {
 
   // 分かれ道を決める。すでに決めた記号・すでに進んだ部分が変わる選択は拒否する
   choose(key, value) {
-    if (!FORK_KEYS.includes(key) || (value !== 0 && value !== 1)) throw new LifeError('BAD_FORCED', '分かれ道の指定が不正');
+    if (!FORK_KEYS.includes(key) || !Number.isInteger(value) || value < 0 || value >= forkCount(this.engineId, key)) throw new LifeError('BAD_FORCED', '分かれ道の指定が不正');
     if (this.finished) throw new LifeError('FINISHED', '人生が終わったあとは分かれ道を選べない');
     if (key in this.forced) throw new LifeError('ALREADY_CHOSEN', '決めた分かれ道は変えられない：' + key);
     const prev = { engine: this.engine, view: this.view, digest: this.digest, forced: this.forced };

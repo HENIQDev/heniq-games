@@ -36,7 +36,7 @@ export function protestScreen(ctx) {
       pos.append(h('span', { class: 'l0', text: '4,000 位' }), h('span', { class: 'l1', text: '資格ライン ' + fmt(QUALIFY_RANK) + ' 位' }), h('span', { class: 'l3', text: '1 位' }));
       const attempts = banner.attempts;
       const forcedD = life.forced.D;
-      const nextTest = forcedD === 0 ? '22 歳（大学）' : forcedD === 1 ? '19 歳（研修生）' : '19 歳（研修生）／22 歳（大学）';
+      const nextTest = forcedD === 0 || forcedD === 2 ? '22 歳（大学）' : forcedD === 1 ? '19 歳（研修生）' : '19 歳（研修生）／22 歳（大学）';
       const dots = h('span', { class: 'dots' }, [0, 1, 2].map((k) => h('i', { class: k < attempts ? 'on' : '' })));
       const lv = readiness(rank);
       const gauge = h('div', { class: 'gauge', role: 'img', 'aria-label': '仕上がり 3 段階のうち ' + (lv + 1) + ' 段階目：' + READINESS_LABELS[lv] }, [0, 1, 2].map((k) => h('div', { class: k <= lv ? 'on' : '' })));

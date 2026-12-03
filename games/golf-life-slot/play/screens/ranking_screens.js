@@ -6,11 +6,11 @@ import { board, daysToNextMonth, jstParts, line1, line2, livesOf, prevMonth, sta
 import { amateurBreakdown, proBreakdown } from '../data/ranking_score.js';
 import { S } from '../app/screens.js';
 import { svgFrom } from './parts.js';
-import { engineOf, CURRENT_ENGINE, ENGINE_LABEL } from '../data/engines.js';
+import { engineOf, CURRENT_ENGINE, ENGINE_LABEL, ENGINE_IDS } from '../data/engines.js';
 
 // エンジンの版ごとにランキングを分ける：v2（旧バランス）と v3（現行）の人生は、同じ表に混ぜない
 const engineHist = (hist, eng) => hist.filter((x) => engineOf(x) === eng);
-const boardEngine = (hist, params) => (params && (params.engine === 'v2' || params.engine === 'v3') ? params.engine : (hist.length ? engineOf(hist[0]) : CURRENT_ENGINE));
+const boardEngine = (hist, params) => (params && ENGINE_IDS.includes(params.engine) ? params.engine : (hist.length ? engineOf(hist[0]) : CURRENT_ENGINE));
 
 // 直前の画面が行き先と同じなら「戻る」で進む（ランキング↔この人生の順位を行き来しても、履歴が積み上がって出られなくならないように）
 const open = (router, id) => { const st = router.stack; const prev = st[st.length - 2]; return prev && prev.id === id ? router.back() : router.go(id); };
@@ -60,7 +60,6 @@ export function rankingScreen(ctx) {
       const hist = engineHist(all, eng);
       const lives = ctx._lives ? ctx._lives(hist, eng) : [];
       const target = all[0] && engineOf(all[0]) === eng ? all[0] : null;
-      const other = eng === 'v3' ? 'v2' : 'v3', otherN = engineHist(all, other).length;
       const pad = h('div', { class: 'pad' });
       pad.append(h('h1', { class: 'ttl', text: 'ランキング' }), h('p', { class: 'sub', text: 'プロにならなかった人生も、ここで並びます。' }),
         h('div', { class: 'state', role: 'status' }, h('b', { text: 'オンライン：準備中（サーバー未接続）' }), 'この端末の記録（' + hist.length + ' 人生）だけを並べています。他の人との順位は、サーバーに接続できるようになったあとの機能です。'));
@@ -91,7 +90,9 @@ export function rankingScreen(ctx) {
       const go = button({ label: '自分の人生の順位を見る', kind: 'ghost', disabled: !target, onClick: () => open(router, S.MYRANK) });
       go.classList.add('btn', 'sec'); go.classList.remove('tee', 'ghost');
       pad.append(go, h('p', { class: 'note', text: '順位は、この端末の記録の中での位置です。同点は補助の記録で並べ、それでも同じなら同順位。バランスの版（v2・v3）が違う人生は、別の表に分けています。' }));
-      if (otherN > 0) {
+      for (const other of ENGINE_IDS.filter((e) => e !== eng).reverse()) {       // ほかの版の記録（版ごとに別の表。混ぜない）
+        const otherN = engineHist(all, other).length;
+        if (otherN === 0) continue;
         const sw = h('button', { class: 'past ver', type: 'button', text: ENGINE_LABEL[other] + 'の記録（' + otherN + ' 人生）を見る ›' });
         sw.addEventListener('click', () => body.replaceChildren(render(other)));
         pad.append(sw);
@@ -119,7 +120,7 @@ export function myRankScreen(ctx) {
       }
       const lives = ctx._lives(hist, eng), now = Date.now(), p = jstParts(now);
       const r = lives.find((x) => x.h === target).r;
-      pad.append(h('h1', { class: 'ttl', text: 'この人生の順位' }), h('p', { class: 'sub', text: '結果カードの人生が、3 部門でどこに入るか。' + (eng === 'v2' ? '（旧バランス v2 の記録の中での順位）' : '') }),
+      pad.append(h('h1', { class: 'ttl', text: 'この人生の順位' }), h('p', { class: 'sub', text: '結果カードの人生が、3 部門でどこに入るか。' + (eng !== CURRENT_ENGINE ? '（' + ENGINE_LABEL[eng] + ' の記録の中での順位）' : '') }),
         h('div', { class: 'state', role: 'status' }, h('b', { text: 'オンライン：準備中（サーバー未接続）' }), 'ここでの順位は、この端末の記録（' + hist.length + ' 人生）の中での位置です。'));
       pad.append(h('input', { class: 'vh', type: 'radio', name: 'life', id: 'y1', checked: true, 'aria-label': 'この人生' }));
       const q = h('div', { class: 'panel q1' });
@@ -169,7 +170,7 @@ export function registerScreen(ctx) {
         h('li', {}, h('span', { class: 'k ok', 'aria-hidden': 'true', text: '○' }), h('span', {}, h('b', { text: '登録される' }), '：名前、人生の記録（シード・版・分かれ道の選び方）、評価値、登録した日時')),
         h('li', {}, h('span', { class: 'k ok', 'aria-hidden': 'true', text: '○' }), h('span', {}, h('b', { text: '端末に残る' }), '：ランダムな匿名の識別子（本人確認ではありません。消すと、過去の登録と結びつかなくなります）')),
         h('li', {}, h('span', { class: 'k ng', 'aria-hidden': 'true', text: '×' }), h('span', {}, h('b', { text: '登録されない' }), '：本名・メール・位置・端末の情報'))));
-      if (target && engineOf(target) === 'v2') pad.append(h('div', { class: 'state' }, h('b', { text: '旧バランス（v2）の人生です' }), 'ランキングの対象は、現行バランス（v3）で始めた人生だけです。この人生は、この端末の旧バランスの表にだけ載ります。'));
+      if (target && engineOf(target) !== CURRENT_ENGINE) pad.append(h('div', { class: 'state' }, h('b', { text: '前の版（' + engineOf(target) + '）の人生です' }), 'ランキングの対象は、現行（' + CURRENT_ENGINE + '）で始めた人生だけです。この人生は、この端末の前の版の表にだけ載ります。'));
       pad.append(h('div', { class: 'state' }, h('b', { text: '練習モードの人生です' }), 'いま遊んでいる人生は、この端末の乱数で始めた練習の人生です。ランキングの対象にするには、サーバーが発行したシードで始める必要があります（サーバーは準備中です）。'));
       const reg = h('button', { class: 'btn', type: 'button', disabled: true, text: '登録する（準備中）' });
       const no = h('button', { class: 'btn sec', type: 'button', text: '登録しない（人生は手帳に残ります）' });
